@@ -214,6 +214,22 @@ export default function MbtiView() {
   );
 }
 
+/** 사이별 한 줄 풀이 — 사이마다 작은 상자에 담아 서로 붙어 보이지 않게 해요 */
+function RelList({ areas, texts }) {
+  return (
+    <dl className={m.relList}>
+      {areas.map(([key, label]) => (
+        <div key={key} className={`${m.relItem} ${m[`rel_${key}`]}`}>
+          <dt>
+            <span className={`${g.tag} ${g[`tag_${key}`]}`}>{label}</span>
+          </dt>
+          <dd>{texts[key]}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** 줄 하나에서 두 사람이 어땠는지: "나 I · 상대 E" */
 const whoLine = (me, partner, i) => `나 ${me[i]}(${LETTER_PLAIN[me[i]][0]}) · 상대 ${partner[i]}(${LETTER_PLAIN[partner[i]][0]})`;
 
@@ -369,29 +385,12 @@ function MbtiResult({ me, partner, relation, snapshot = false }) {
                 {AXES[i].letters.map((l) => `${l}(${LETTER_PLAIN[l][0]}): ${LETTER_PLAIN[l][1]}`).join(" / ")}
               </p>
               <p className={g.para}>{s.text}</p>
-              <dl className={t.areas}>
-                {mainAreas.map(([key, label]) => (
-                  <div key={key} className={t.area}>
-                    <dt>
-                      <span className={`${g.tag} ${g[`tag_${key}`]}`}>{label}</span>
-                    </dt>
-                    <dd>{s.rel[key]}</dd>
-                  </div>
-                ))}
-              </dl>
+              {relation === "all" && <p className={m.relHead}>사이별로 보면</p>}
+              <RelList areas={mainAreas} texts={s.rel} />
               {otherAreas.length > 0 && (
                 <details className={t.more}>
                   <summary>다른 사이로 보면</summary>
-                  <dl className={t.areas}>
-                    {otherAreas.map(([key, label]) => (
-                      <div key={key} className={t.area}>
-                        <dt>
-                          <span className={`${g.tag} ${g[`tag_${key}`]}`}>{label}</span>
-                        </dt>
-                        <dd>{s.rel[key]}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  <RelList areas={otherAreas} texts={s.rel} />
                 </details>
               )}
             </div>
