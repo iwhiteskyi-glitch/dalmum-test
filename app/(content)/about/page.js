@@ -101,6 +101,11 @@ export default function AboutPage() {
           <strong>연인·썸, 친구, 가족, 일로 만난 사이</strong>)를 고르면 그 사이의 풀이를 맨 앞에
           보여 줘요. <Link href="/gunghap">궁합 보기</Link>
         </p>
+        <p>
+          생년월일 대신 <strong>MBTI 네 글자</strong>로 보는 궁합도 있어요. 두 사람의 글자를 줄마다
+          견줘서 같은 점과 다른 점이 사이별로 어떻게 드러나는지, 두 사람의 기질은 어떤 짝인지 풀어
+          드려요. <Link href="/gunghap/mbti">MBTI 궁합 보기</Link>
+        </p>
 
         <h3>관상 — 사진으로 보는 인상 풀이</h3>
         <p>

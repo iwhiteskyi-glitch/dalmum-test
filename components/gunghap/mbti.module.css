@@ -1,0 +1,228 @@
+/* MBTI 궁합(/gunghap/mbti) 전용 부품. 카드 틀은 today.module.css·gunghap.module.css를 그대로 써요. */
+
+.formLead {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted-ink);
+}
+
+/* ---------- 네 글자 고르기 ---------- */
+.picker {
+  border: none;
+  margin: 0 0 14px;
+  padding: 0;
+  min-width: 0;
+}
+.pickerHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.typeOn,
+.typeOff {
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.typeOn {
+  color: var(--f-deep);
+}
+.typeOff {
+  color: var(--border);
+}
+.axisRow {
+  margin-bottom: 10px;
+}
+.axisName {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--muted-ink);
+}
+.axisBtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.letterBtn {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  text-align: left;
+  min-height: 64px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.letterBtn b {
+  font-size: 17px;
+  font-weight: 900;
+}
+.letterBtn b small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-ink);
+}
+.letterBtn span {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted-ink);
+}
+.letterOn {
+  border-color: var(--f);
+  background: var(--f-soft);
+}
+.letterOn b,
+.letterOn b small {
+  color: var(--f-deep);
+}
+.letterBtn:focus-visible {
+  outline: 2px solid var(--f);
+  outline-offset: 2px;
+}
+
+/* ---------- 네 글자 풀이 ---------- */
+.axisCard {
+  padding-top: 22px;
+  margin-top: 22px;
+  border-top: 2px solid var(--border);
+}
+.axisCard:first-of-type {
+  margin-top: 4px;
+  padding-top: 0;
+  border-top: none;
+}
+.axisTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.axisNo {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent, var(--f));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.axisPlain {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted-ink);
+}
+
+/* 사이별 한 줄 풀이: 사이마다 상자 하나, PC에서는 두 칸 */
+.relHead {
+  margin: 14px 0 -6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--muted-ink);
+}
+.relList {
+  margin: 14px 0 0;
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .relList {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}
+.relItem {
+  padding: 10px 12px 11px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border-left: 3px solid var(--rel, var(--border));
+}
+.relItem dt {
+  margin-bottom: 4px;
+}
+.relItem dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.rel_love {
+  --rel: #e58ba3;
+}
+.rel_friend {
+  --rel: #6cbf8f;
+}
+.rel_family {
+  --rel: #f0a35e;
+}
+.rel_work {
+  --rel: #6d9fe0;
+}
+
+/* ---------- 각자의 유형 ---------- */
+.typeCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .typeCards {
+    grid-template-columns: 1fr;
+  }
+}
+.typeCard {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.typeCard .typeHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+.typeHead small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-ink);
+}
+.typeHead b {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.typeKeys {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent, var(--f));
+}
+.typeWants {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.typeWants b {
+  display: block;
+  font-size: 12px;
+  color: var(--muted-ink);
+}

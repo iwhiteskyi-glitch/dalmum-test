@@ -2,6 +2,7 @@ import Link from "next/link";
 import styles from "@/components/fortune/fortune.module.css";
 import GunghapView from "@/components/gunghap/GunghapView";
 import CrossCards from "@/components/fortune/CrossCards";
+import CornerNav from "@/components/fortune/CornerNav";
 import { MoreInfo, Fold } from "@/components/fortune/MoreInfo";
 import { fortuneMetadata } from "@/lib/fortune/seo";
 
@@ -16,6 +17,7 @@ export const metadata = fortuneMetadata({
 export default function GunghapPage() {
   return (
     <>
+      <CornerNav set="gunghap" current="saju" />
       <section className={styles.hero}>
         <div className={styles.heroArt} aria-hidden="true">
           <span>緣</span>
