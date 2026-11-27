@@ -141,18 +141,28 @@ const low = Math.min(...love.map((x) => x[2]));
 console.log(`최고 ${top}: ${love.filter((x) => x[2] === top).map((x) => `${x[0]}-${x[1]}`).join(", ")}`);
 console.log(`최저 ${low}: ${love.filter((x) => x[2] === low).map((x) => `${x[0]}-${x[1]}`).join(", ")}`);
 console.log("\n[같은 두 사람, 사이에 따라 점수 차이]");
-let maxGap = 0;
-let gapPair = "";
-for (const a of TYPES)
-  for (const b of TYPES) {
+// 점수는 유형 이름이 아니라 줄마다 같음/다름으로만 정해져서, 같은 차이가 나는 짝이 여럿일 수 있어요 — 모두 셉니다.
+const gaps = TYPES.flatMap((a) =>
+  TYPES.filter((b) => a < b).map((b) => {
     const v = RELATIONS.map((r) => mbtiReading(a, b, r).score);
-    const gap = Math.max(...v) - Math.min(...v);
-    if (gap > maxGap) {
-      maxGap = gap;
-      gapPair = `${a}-${b} (${RELATIONS.map((r, i) => `${r} ${v[i]}`).join(", ")})`;
-    }
+    return { pair: `${a}-${b}`, v, gap: Math.max(...v) - Math.min(...v) };
+  })
+);
+const maxGap = Math.max(...gaps.map((x) => x.gap));
+const topGap = gaps.filter((x) => x.gap === maxGap);
+console.log(`가장 큰 차이 ${maxGap}점: ${topGap.length}쌍 — ${topGap.map((x) => x.pair).join(", ")}`);
+console.log(`  예: ${topGap[0].pair} (${RELATIONS.map((r, i) => `${r} ${topGap[0].v[i]}`).join(", ")})`);
+console.log("\n[같은 점수가 서로 다른 같음/다름 조합에서 나오는 경우] 사이별");
+for (const r of RELATIONS) {
+  const byScore = new Map();
+  for (let mask = 0; mask < 16; mask++) {
+    const score = BASE + AXES.reduce((s, ax, i) => s + SCORE_TABLE[r][ax.key][(mask >> i) & 1], 0);
+    const label = AXES.map((ax, i) => `${ax.key}${(mask >> i) & 1 ? "다름" : "같음"}`).join("·");
+    byScore.set(score, [...(byScore.get(score) || []), label]);
   }
-console.log(`가장 큰 차이 ${maxGap}점: ${gapPair}`);
+  const multi = [...byScore].filter(([, l]) => l.length > 1).sort((x, y) => y[0] - x[0]);
+  console.log(`${r}: ${multi.map(([sc, l]) => `${sc}점(${l.join(" / ")})`).join(" · ") || "없음"}`);
+}
 
 console.log(fails ? `\n실패 ${fails}개` : "\n모두 통과");
 process.exit(fails ? 1 : 0);

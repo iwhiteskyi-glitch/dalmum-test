@@ -129,7 +129,7 @@ function MbtiForm({ onSubmitted }) {
         <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
         <span>
           내 유형만 이 기기에 기억하기
-          <small className={styles.checkHelp}>상대 유형은 저장하지 않아요. 선택하면 내 네 글자만 이 브라우저에 남아요.</small>
+          <small className={styles.checkHelp}>상대 유형은 저장하지 않아요. 선택하면 내 네 글자만 이 기기(브라우저)에 남아요.</small>
         </span>
       </label>
 
@@ -147,7 +147,7 @@ function MbtiForm({ onSubmitted }) {
           ))}
         </div>
         <p className={styles.checkHelp} style={{ marginTop: 6 }}>
-          사이마다 점수표가 달라요. 고른 사이의 풀이를 앞에 보여 드리고, 다른 사이의 풀이도 아래에서 펼쳐 볼 수 있어요.
+          사이마다 점수 매기는 방식이 달라요. 고른 사이의 풀이를 먼저 보여 드리고, 다른 사이의 풀이도 아래에서 펼쳐 볼 수 있어요.
         </p>
       </div>
 
@@ -276,13 +276,11 @@ function MbtiResult({ me, partner, relation, snapshot = false }) {
             </span>
           </div>
           <p className={t.matchResult}>
-            {r.sameCount === 0 ? (
-              <>네 글자가 모두 달라요.</>
-            ) : (
+            {r.sameCount > 0 && (
               <>
-                같은 글자는 <b>{sameLetters.join(" · ")}</b>, 네 글자 중 {r.sameCount}글자예요.
+                같은 글자는 <b>{sameLetters.join(" · ")}</b>예요.{" "}
               </>
-            )}{" "}
+            )}
             {relation === "all" ? "네 사이 점수표의 평균" : `${REL_NAME[relation]} 점수표`}로 점수를 매겼어요.
           </p>
         </div>
@@ -295,9 +293,7 @@ function MbtiResult({ me, partner, relation, snapshot = false }) {
             </span>
           </div>
           <div className={t.scoreSide}>
-            <p className={t.god}>
-              {me} × {partner}
-            </p>
+            <p className={t.god}>{relation === "all" ? "네 사이 평균으로 본 궁합" : `${REL_NAME[relation]}로 본 궁합`}</p>
             <h2 id="mbti-title" className={t.title}>
               {title}
             </h2>
@@ -314,8 +310,8 @@ function MbtiResult({ me, partner, relation, snapshot = false }) {
         <p className={t.cardLead}>
           기본 {BASE}점에서 시작해 네 글자 줄마다 점수를 더해요.{" "}
           {relation === "all"
-            ? "사이를 고르지 않아서 네 사이 점수표의 평균을 썼어요."
-            : `${REL_NAME[relation]}는 줄마다 같을 때와 다를 때 점수가 이렇게 달라요.`}
+            ? "사이를 고르지 않아서 네 사이 점수표의 평균을 썼어요. 평균을 내면 결정하는 기준(T/F)은 같아도 달라도 점수가 같아요."
+            : `${REL_NAME[relation]} 점수표는 줄마다 같을 때와 다를 때 점수가 이렇게 달라요.`}
         </p>
         <ul className={g.scoreList}>
           {r.axes.map((a, i) => (
@@ -342,10 +338,12 @@ function MbtiResult({ me, partner, relation, snapshot = false }) {
         <details className={t.more}>
           <summary>점수표는 어떻게 정했어요?</summary>
           <p className={g.small}>
-            이 사이트가 재미로 정한 점수표예요. 연인·썸은 세상을 보는 눈(S/N)이 같으면 대화가 잘 통한다고 보고 가장 크게
-            더하고, 힘을 얻는 곳(E/I)과 결정하는 기준(T/F)은 서로 다르면 채워 준다고 봐요. 친구는 비슷할수록, 가족은 함께
-            사는 생활 방식(J/P)이 같을수록, 일로 만난 사이는 결정 기준과 힘을 얻는 곳이 다르면 역할이 나뉜다고 보고 점수를
-            더 줘요. 사이마다 가장 높은 점수의 합이 55점이라 최고 100점이에요.
+            이 사이트가 재미로 정한 점수표예요. 연인·썸은 세상을 보는 눈(S/N)과 생활하는 방식(J/P)이 같으면 더 주고(S/N이
+            가장 커요), 힘을 얻는 곳(E/I)과 결정하는 기준(T/F)은 서로 다르면 채워 준다고 보고 더 줘요. 친구와 가족은 네 줄
+            모두 같을수록 더 주는데, 친구는 S/N을, 가족은 J/P를 가장 크게 봐요. 일로 만난 사이는 E/I와 T/F가 다르면 역할이
+            나뉜다고 보고 더 주고, 일정을 맞추는 J/P와 S/N은 같을수록 더 줘요(J/P가 가장 커요). 네 사이 모두 줄마다 높은 쪽
+            점수를 합하면 55점이라 최고 100점이에요. &lsquo;전부 보기&rsquo;는 네 사이 점수를 줄마다 평균 내서, 가장 높아도
+            96점이에요.
           </p>
           <p className={g.small}>
             성격 유형이 같거나 다르다고 관계가 좋고 나쁨이 정해지지는 않아요. 점수보다 아래 풀이에서 두 사람이 어떻게
@@ -423,7 +421,7 @@ function MbtiResult({ me, partner, relation, snapshot = false }) {
             </ul>
           </div>
         </div>
-        <h3 className={g.subTitle}>함께 하면 좋은 것</h3>
+        <h3 className={g.subTitle}>함께해 보면 좋은 것</h3>
         <ul className={g.chips}>
           {states.map((s) => (
             <li key={s.together}>{s.together}</li>
@@ -436,7 +434,7 @@ function MbtiResult({ me, partner, relation, snapshot = false }) {
           두 사람의 기질
         </h2>
         <p className={t.cardLead}>
-          열여섯 유형을 네 묶음으로 나눠 보기도 해요. S인 사람은 마지막 글자(J·P)로, N인 사람은 세 번째 글자(T·F)로 묶어요.
+          성향이 비슷한 유형끼리 네 묶음(기질)으로 나눠 보기도 해요. S인 사람은 마지막 글자(J·P)로, N인 사람은 세 번째 글자(T·F)로 묶어요.
         </p>
         <div className={g.dayRow}>
           {[
@@ -513,8 +511,8 @@ function MbtiResult({ me, partner, relation, snapshot = false }) {
 
       <p className={g.disclaimer}>
         이미 알고 있는 MBTI 유형을 넣어 재미로 보는 풀이와 점수예요. 공식 검사가 아니고, 관계의 좋고 나쁨을 판정하지
-        않아요. MBTI(Myers-Briggs Type Indicator)는 The Myers-Briggs Company의 등록 상표이며, 이 사이트는 그 회사와 관련이
-        없어요.
+        않아요. MBTI와 Myers-Briggs Type Indicator는 미국 The Myers &amp; Briggs Foundation의 상표 또는 등록 상표이며, 이
+        사이트는 이 재단이나 검사를 펴내는 The Myers-Briggs Company와 관련이 없어요.
       </p>
     </>
   );
