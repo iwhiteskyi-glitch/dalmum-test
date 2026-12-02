@@ -162,3 +162,16 @@ export const DingDongIcon = (
     <text x="27" y="12" fontSize="7" fontWeight="900" textAnchor="middle" fill="#ffd54f">5!</text>
   </svg>
 );
+
+export const DiceIcon = (
+  <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
+    <rect x="1" y="1" width="38" height="38" rx="7" fill="#3d8b37" />
+    <rect x="5" y="13" width="16" height="16" rx="3.5" fill="#fffdfa" stroke="#2c2724" strokeWidth="1.2" transform="rotate(-10 13 21)" />
+    <circle cx="9.5" cy="18" r="1.7" fill="#2c2724" />
+    <circle cx="13" cy="21" r="1.7" fill="#2c2724" />
+    <circle cx="16.5" cy="24" r="1.7" fill="#2c2724" />
+    <rect x="20" y="8" width="15" height="15" rx="3.5" fill="#fff6d8" stroke="#e8a91e" strokeWidth="1.6" transform="rotate(8 27.5 15.5)" />
+    <circle cx="27.5" cy="15.5" r="2.4" fill="#d23b3b" />
+    <rect x="21" y="27" width="14" height="4" rx="2" fill="#ffd54f" />
+  </svg>
+);
