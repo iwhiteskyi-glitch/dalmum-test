@@ -3759,6 +3759,19 @@ button.tl {
 .dcWrite {
   flex: 1.5;
 }
+.dcGoal {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--c-games-soft);
+  font-size: 13.5px;
+  color: var(--muted-ink);
+  text-align: center;
+}
+.dcGoal b {
+  color: var(--ink);
+  font-size: 15px;
+}
 .dcDetail {
   margin: 0 0 8px;
   font-size: 13.5px;

@@ -19,6 +19,18 @@ import { diceBot } from "../../lib/games/dice/bot.js";
 import { hold, isRoundOver, roll, startMatch, write } from "../../lib/games/dice/match.js";
 import { VS_AVERAGE } from "../../lib/games/dice/record.js";
 import { seededRandom } from "../../lib/games/slide/slide.js";
+import {
+  dailyBotScore,
+  dailyFace,
+  dailyFaces,
+  dailyProgress,
+  dailyStatus,
+  dailyTarget,
+  DAILY_BOT_LEVEL,
+  loadDailySaves,
+  saveDaily,
+} from "../../lib/games/dice/daily.js";
+import { addDays, levelOf } from "../../lib/games/daily.js";
 
 let failed = 0;
 const check = (name, ok) => {
@@ -205,6 +217,97 @@ for (const level of [1, 4, 7, 9]) {
     win += a > b ? 1 : a === b ? 0.5 : 0;
   }
   console.log(`  ${level}단계: ${pct(win / 1000)}`);
+}
+
+/* ---------- 오늘의 주사위 ---------- */
+console.log("\n[오늘의 주사위]");
+{
+  const D = "2026-12-02";
+  const facesOf = (date) =>
+    Array.from({ length: 12 * 3 * 5 }, (_, i) => dailyFace(date, Math.floor(i / 15), Math.floor(i / 5) % 3, i % 5));
+  check("같은 날은 늘 같은 눈", facesOf(D).join() === facesOf(D).join());
+  check("다른 날은 다른 눈", facesOf(D).join() !== facesOf(addDays(D, 1)).join());
+  check("눈은 1~6", facesOf(D).every((f) => f >= 1 && f <= 6));
+  // 앱(비행기오락실 daily.test.ts)에 고정한 값과 같음: 11-27(앱은 금요일 보통 → 5단계) 144, 11-28·11-29(7단계) 127·163
+  check(
+    "앱과 같은 눈·같은 컴퓨터 점수",
+    dailyBotScore("2026-11-27", 5) === 144 && dailyTarget("2026-11-28") === 127 && dailyTarget("2026-11-29") === 163,
+  );
+  check(
+    "요일 난이도: 월~목 5단계 · 금·토·일 7단계",
+    dailyTarget("2026-12-03") === dailyBotScore("2026-12-03", 5) && dailyTarget("2026-12-04") === dailyBotScore("2026-12-04", 7),
+  );
+  check("쉬움 날 단계표", DAILY_BOT_LEVEL.easy === 3);
+
+  // 1년 동안의 목표 점수와, 단계별 컴퓨터가 같은 날 주사위로 했을 때 성공(목표 이상) 비율
+  const days = Array.from({ length: 364 }, (_, i) => addDays("2026-12-07", i));
+  const playDay = (date, level, random) => {
+    let sheet = {};
+    for (let t = 0; t < 12; t++) {
+      let turn = newTurn();
+      for (;;) {
+        const move = botMoveAt(level, sheet, turn, random);
+        if ("write" in move) {
+          sheet = writeScore(sheet, turn, move.write);
+          break;
+        }
+        const held = turn.rolls === 0 ? turn.held : move.roll;
+        turn = rollTurn({ ...turn, held }, dailyFaces(date, t, turn.rolls));
+      }
+    }
+    return totalOf(sheet);
+  };
+  check("목표 점수가 40~330점 사이", days.map(dailyTarget).every((x) => x > 40 && x < 330));
+  for (const lv of ["medium", "hard"]) {
+    const ds = days.filter((d) => levelOf(d) === lv);
+    const avg = Math.round(ds.reduce((sum, d) => sum + dailyTarget(d), 0) / ds.length);
+    const rates = [3, 5, 7, 10].map((level) => {
+      const random = seededRandom(777 + level);
+      const ok = ds.filter((d) => playDay(d, level, random) >= dailyTarget(d)).length;
+      return `${level}단계 ${pct(ok / ds.length)}`;
+    });
+    console.log(
+      `  ${lv === "medium" ? "보통 날(월~목, 5단계)" : "어려움 날(금·토·일, 7단계)"} ${ds.length}일: 목표 평균 ${avg}점 · 성공 비율 ${rates.join(" · ")}`,
+    );
+  }
+
+  // 저장: 이어 하기, 끝난 날은 바뀌지 않음, 오래된 날 지우기
+  const store = new Map();
+  globalThis.window = { localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) } };
+  check("처음엔 아직 안 함", dailyProgress(loadDailySaves(), D).kind === "new");
+  let state = { sheet: {}, turn: rollTurn(newTurn(), dailyFaces(D, 0, 0)), target: dailyTarget(D) };
+  saveDaily(D, state, D);
+  check("굴리면 하는 중", dailyProgress(loadDailySaves(), D).kind === "playing" && loadDailySaves()[D].turn.rolls === 1);
+  for (const cat of CATEGORIES) {
+    const turn = rollTurn(newTurn(), dailyFaces(D, Object.keys(state.sheet).length, 0));
+    state = { ...state, sheet: writeScore(state.sheet, turn, cat), turn: newTurn() };
+  }
+  saveDaily(D, state, D);
+  const done = dailyProgress(loadDailySaves(), D);
+  check(
+    "12칸 채우면 끝·성공 여부",
+    done.kind === "done" && done.total === totalOf(state.sheet) && done.success === done.total >= state.target,
+  );
+  saveDaily(D, { sheet: {}, turn: newTurn(), target: 0 }, D);
+  check("끝난 날은 다시 저장해도 그대로", dailyProgress(loadDailySaves(), D).kind === "done");
+  store.set(
+    "jmb-dice-daily-v1",
+    JSON.stringify({ ...JSON.parse(store.get("jmb-dice-daily-v1")), 어제: {}, "2026-12-01": { sheet: { ones: 99 } } }),
+  );
+  check("망가진 값은 버림", Object.keys(loadDailySaves()).join() === D);
+  saveDaily(addDays(D, 61), { sheet: {}, turn: newTurn(), target: 100 }, addDays(D, 61));
+  check("60일 지난 날은 지움", !loadDailySaves()[D]);
+  // 연속 성공: 성공한 날만 세요
+  store.clear();
+  const win = (date) => {
+    let sheet = {};
+    for (const cat of CATEGORIES) sheet = writeScore(sheet, rollTurn(newTurn(), dailyFaces(date, 0, 0)), cat);
+    saveDaily(date, { sheet, turn: newTurn(), target: 0 }, date);
+  };
+  win("2026-12-01");
+  win("2026-12-02");
+  check("이틀 연속 성공", dailyStatus("2026-12-02").streak === 2 && dailyStatus("2026-12-03").streak === 2);
+  delete globalThis.window;
 }
 
 console.log(failed ? `\n실패 ${failed}개` : "\n모두 통과");

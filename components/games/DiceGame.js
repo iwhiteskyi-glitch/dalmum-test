@@ -37,11 +37,14 @@ import {
   VS_AVERAGE,
   VS_LEVELS,
 } from "@/lib/games/dice/record";
+import { dailyBotLevel, dailyFaces, dailyStatus, dailyTarget, saveDaily } from "@/lib/games/dice/daily";
+import { LEVELS as DAY_LEVELS, levelOf, todayKey } from "@/lib/games/daily";
 
 // 족보 주사위 화면(비행기오락실 앱의 혼자 하기를 웹으로 옮겼어요).
 //  - 최고 점수 도전: 12차례 혼자 굴려 최고 점수에 도전해요(최고·평균·판 수 기록)
 //  - 컴퓨터와 대결: 컴퓨터와 번갈아 12차례씩, 총점이 높으면 이겨요(10단계 · 무한 연승)
 // 주사위를 누르면 찜(남기기), 점수판 칸을 누르면 고르고 한 번 더 누르거나 [적기]로 적어요.
+//  - 오늘의 주사위: 날짜마다 정해진 눈으로 하루 한 번, 오늘의 컴퓨터 점수 이상이면 성공(lib/games/dice/daily.js)
 // 키보드: R 또는 Space 굴리기, 1~5 찜, Enter 고른 칸에 적기.
 
 const ENDLESS = 0;
@@ -389,6 +392,84 @@ function SoloPlay({ onExit, onAgain, onRecorded }) {
   );
 }
 
+/* ---------- 오늘의 주사위 한 판 ---------- */
+function DailyPlay({ date, onExit, onRecorded }) {
+  const [state, setState] = useState(() => dailyStatus(date).saved ?? { sheet: {}, turn: newTurn(), target: dailyTarget(date) });
+  const { sheet, turn, target } = state;
+  const { rolling, start } = useRolling();
+  const resultRef = useRef(null);
+  const count = turnsDone(sheet);
+  const full = count === CATEGORIES.length;
+  const [result, setResult] = useState(null);
+
+  // 굴릴 때·찜할 때·적을 때마다 저장해요(나갔다 와도 이어서, 다시 해서 눈을 미리 아는 일은 막아요)
+  useEffect(() => {
+    saveDaily(date, state, todayKey());
+  }, [date, state]);
+  useEffect(() => {
+    if (!full || result) return;
+    const total = totalOf(sheet);
+    setResult({ total, success: total >= target, streak: dailyStatus(todayKey()).streak });
+    onRecorded();
+  }, [full, result, sheet, target, onRecorded]);
+  useScrollTo(resultRef, Boolean(result));
+
+  const level = DAY_LEVELS[levelOf(date)]?.label ?? "보통";
+  const bot = dailyBotLevel(date);
+  const footer = result && (
+    <div className={styles.slideResult} role="status" ref={resultRef}>
+      <p className={styles.endTitle}>{result.success ? `🔥 성공! ${result.total}점` : `${result.total}점, 아쉬워요`}</p>
+      <p className={styles.dcDetail}>{detailOf(sheet)}</p>
+      <p className={styles.endText}>
+        {result.success
+          ? `오늘의 컴퓨터(${bot}단계) ${target}점${result.total === target ? "과 같아요" : `보다 ${result.total - target}점 높아요`}`
+          : `오늘의 컴퓨터(${bot}단계) ${target}점까지 ${target - result.total}점 모자라요`}
+        {result.success && result.streak > 1 ? ` · ${result.streak}일 연속 성공` : ""}
+      </p>
+      <p className={styles.spNote}>오늘의 주사위는 하루 한 번이에요. 한국 시간 자정에 새 주사위가 나와요.</p>
+      <div className={styles.btns}>
+        <button type="button" className={styles.primary} onClick={onExit}>
+          처음으로
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className={`${styles.slidePlay} ${styles.dcWrap}`}>
+      <div className={styles.slideTop}>
+        <span className={styles.slideTitle}>
+          오늘의 주사위 · {level} · {Math.min(count + 1, CATEGORIES.length)} / {CATEGORIES.length}차례
+        </span>
+        <button type="button" className={styles.slideBack} onClick={onExit}>
+          {full ? "처음으로" : "나가기"}
+        </button>
+      </div>
+      <p className={styles.dcGoal}>
+        목표 <b>{target}점</b> 이상 · 오늘의 컴퓨터({bot}단계)가 같은 주사위로 낸 점수예요
+      </p>
+      <Board
+        sheet={sheet}
+        turn={turn}
+        rolling={rolling}
+        active={!full}
+        preview
+        onRoll={() => {
+          setState((s) => ({ ...s, turn: rollTurn(s.turn, dailyFaces(date, turnsDone(s.sheet), s.turn.rolls)) }));
+          start();
+        }}
+        onHold={(slot) => setState((s) => ({ ...s, turn: toggleHold(s.turn, slot) }))}
+        onWrite={(category) => {
+          if (!canWrite(sheet, turn, category)) return;
+          setState((s) => ({ ...s, sheet: writeScore(s.sheet, s.turn, category), turn: newTurn() }));
+        }}
+        footer={footer || undefined}
+      />
+      {!full && <p className={styles.spNote}>나가도 저장돼서 오늘 안에 이어서 할 수 있어요. 같은 날에는 누구나 같은 눈이 나와요.</p>}
+    </div>
+  );
+}
+
 /* ---------- 컴퓨터와 대결 한 판 ---------- */
 
 /** 새 판: 늘 내가 먼저 시작해요(앱과 같아요) */
@@ -587,8 +668,13 @@ export default function DiceGame() {
   const [tab, setTab] = useState("solo");
   /** 지금 하는 판: { kind: "solo", round } 또는 { kind: "vs", level(1~10·0 무한), streak, round } */
   const [play, setPlay] = useState(null);
+  /** 오늘의 주사위 상태(날짜는 방문자 기기에서 한국 시간으로 계산해요) */
+  const [daily, setDaily] = useState(null);
 
-  const refresh = useCallback(() => setRecord(loadRecord()), []);
+  const refresh = useCallback(() => {
+    setRecord(loadRecord());
+    setDaily(dailyStatus(todayKey()));
+  }, []);
   useEffect(() => {
     refresh();
   }, [refresh]);
@@ -597,6 +683,11 @@ export default function DiceGame() {
   const startSolo = () => {
     roundRef.current += 1;
     setPlay({ kind: "solo", round: roundRef.current });
+    toTop();
+  };
+  const startDaily = () => {
+    roundRef.current += 1;
+    setPlay({ kind: "daily", date: todayKey(), round: roundRef.current });
     toTop();
   };
   const startVs = (level, streak = 0) => {
@@ -616,6 +707,13 @@ export default function DiceGame() {
       </div>
     );
   }
+  if (play?.kind === "daily") {
+    return (
+      <div className={styles.anchor} ref={topRef}>
+        <DailyPlay key={play.round} date={play.date} onExit={exit} onRecorded={refresh} />
+      </div>
+    );
+  }
   if (play?.kind === "vs") {
     return (
       <div className={styles.anchor} ref={topRef}>
@@ -632,8 +730,32 @@ export default function DiceGame() {
     );
   }
 
+  const todayLevel = daily ? levelOf(daily.today) : null;
+  const dp = daily?.progress;
+  const dailyText = !dp
+    ? "\u00a0"
+    : dp.kind === "done"
+      ? dp.success
+        ? `오늘 🔥 성공 · ${dp.total}점(목표 ${dp.target}점)${daily.streak > 1 ? ` · ${daily.streak}일 연속` : ""}`
+        : `오늘은 ${dp.total}점(목표 ${dp.target}점) · 자정에 새 주사위가 나와요`
+      : dp.kind === "playing"
+        ? `이어서 하기 · ${dp.turns} / ${CATEGORIES.length}차례 했어요`
+        : "누구나 같은 눈으로 하루 한 번, 오늘의 컴퓨터 점수를 넘겨요";
   return (
     <div className={styles.anchor} ref={topRef}>
+      <button type="button" className={styles.slideDaily} onClick={startDaily}>
+        <span>
+          <strong>
+            오늘의 주사위
+            {todayLevel && <span className={`${styles.lv} ${styles[`lv_${todayLevel}`]}`}>{DAY_LEVELS[todayLevel].label}</span>}
+          </strong>
+          <small>{dailyText}</small>
+        </span>
+        <span className={styles.gameGo} aria-hidden="true">
+          ›
+        </span>
+      </button>
+
       <div className={styles.tabs} role="group" aria-label="놀이 방식">
         <button type="button" className={`${styles.tab} ${tab === "solo" ? styles.slideTabOn : ""}`} aria-pressed={tab === "solo"} onClick={() => setTab("solo")}>
           최고 점수 도전
