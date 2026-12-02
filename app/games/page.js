@@ -3,7 +3,7 @@ import styles from "@/components/fortune/fortune.module.css";
 import g from "@/components/games/games.module.css";
 import GameProgress from "@/components/games/GameProgress";
 import TodayPuzzles from "@/components/games/TodayPuzzles";
-import { OmokIcon, OthelloIcon, JanggiIcon, ChessIcon, SlideIcon, SudokuIcon, SpotIcon, LinkIcon, BaseballIcon, BingoIcon, OneCardIcon, ThiefIcon, TilesIcon, DingDongIcon } from "@/components/games/GameIcons";
+import { OmokIcon, OthelloIcon, JanggiIcon, ChessIcon, SlideIcon, SudokuIcon, SpotIcon, LinkIcon, BaseballIcon, BingoIcon, OneCardIcon, ThiefIcon, TilesIcon, DingDongIcon, DiceIcon } from "@/components/games/GameIcons";
 import LinkProgress from "@/components/games/LinkProgress";
 import BaseballProgress from "@/components/games/BaseballProgress";
 import BingoProgress from "@/components/games/BingoProgress";
@@ -11,6 +11,7 @@ import OneCardProgress from "@/components/games/OneCardProgress";
 import ThiefProgress from "@/components/games/ThiefProgress";
 import TilesProgress from "@/components/games/TilesProgress";
 import DingDongProgress from "@/components/games/DingDongProgress";
+import DiceProgress from "@/components/games/DiceProgress";
 import SpotProgress from "@/components/games/SpotProgress";
 import SlideProgress from "@/components/games/SlideProgress";
 import SudokuProgress from "@/components/games/SudokuProgress";
@@ -40,7 +41,7 @@ export default function GamesPage() {
         <h1 className={styles.heroTitle}>컴퓨터를 이겨 볼까?</h1>
         <p className={styles.lead}>
           오목·돌 뒤집기·장기·체스, 단계마다 조금씩 강해지는 컴퓨터와 한 판. 혼자 푸는 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드
-          퍼즐과 숫자 야구, 컴퓨터와 하는 빙고·원카드·도둑잡기·숫자 타일·띵동 다섯도 있어요. 설치나 회원가입 없이 바로 시작해 보세요.
+          퍼즐과 숫자 야구, 컴퓨터와 하는 빙고·원카드·도둑잡기·숫자 타일·띵동 다섯, 주사위로 족보를 만드는 족보 주사위도 있어요. 설치나 회원가입 없이 바로 시작해 보세요.
         </p>
       </section>
 
@@ -241,6 +242,21 @@ export default function GamesPage() {
           </Link>
         </li>
         <li>
+          <Link href="/games/dice" className={g.gameItem}>
+            <span className={g.gameIcon} style={{ background: "#e4f1e8" }}>
+              {DiceIcon}
+            </span>
+            <div>
+              <h2>족보 주사위</h2>
+              <p>주사위 5개를 3번까지 굴려 족보를 만들고 점수판을 채워요</p>
+              <DiceProgress className={g.gameProg} />
+            </div>
+            <span className={g.gameGo} aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        </li>
+        <li>
           <Link href="/games/slide" className={g.gameItem}>
             <span className={g.gameIcon} style={{ background: "#e4f1e8" }}>
               {SlideIcon}
@@ -286,7 +302,7 @@ export default function GamesPage() {
         </Fold>
         <Fold title="기록은 어디에 저장되나요?" hint="이 브라우저에만, 서버 저장 없음">
           <p className={styles.sectionText}>
-            깬 단계와 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드 퍼즐·숫자 야구·빙고·원카드·도둑잡기·숫자 타일·띵동 다섯 기록은 지금 쓰는 브라우저에만 저장되고 서버로 보내지 않아요. 회원가입이 필요 없는 대신, 다른
+            깬 단계와 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드 퍼즐·숫자 야구·빙고·원카드·도둑잡기·숫자 타일·띵동 다섯·족보 주사위 기록은 지금 쓰는 브라우저에만 저장되고 서버로 보내지 않아요. 회원가입이 필요 없는 대신, 다른
             기기나 브라우저에서는 1단계부터 다시 시작해요. 브라우저의 방문 기록(사이트 데이터)을 지우면 기록도
             함께 지워져요.
           </p>
