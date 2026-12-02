@@ -149,7 +149,7 @@ export default function Page() {
       </ul>
 
       <p>
-        더 깊이 알고 싶다면 <Link href="/reads/japanese-names">일본 이름은 어떻게 지을까</Link>, <Link href="/reads/vietnam-thai-names">베트남·태국 이름 문화</Link>, <Link href="/reads/english-nicknames">알렉산더는 왜 알렉스가 될까</Link>를 읽어 보세요. 내 한글 이름을 알파벳이나 가타카나, 한자 발음으로 쓰면 어떻게 달라지는지는 <Link href="/reads/name-in-other-languages">내 이름을 다른 언어로 쓰면</Link>에, 여행지에서 바로 쓸 인사말과 발음은 <Link href="/reads/travel-greetings">현지 인사말 비교</Link>에 모아 두었어요.
+        더 깊이 알고 싶다면 <Link href="/reads/japanese-names">일본 이름은 어떻게 지을까</Link>, <Link href="/reads/vietnam-thai-names">베트남·태국 이름 문화</Link>, <Link href="/reads/english-nicknames">알렉스 같은 영어 이름 애칭 모음</Link>를 읽어 보세요. 내 한글 이름을 알파벳이나 가타카나, 한자 발음으로 쓰면 어떻게 달라지는지는 <Link href="/reads/name-in-other-languages">내 이름을 다른 언어로 쓰면</Link>에, 여행지에서 바로 쓸 인사말과 발음은 <Link href="/reads/travel-greetings">현지 인사말 비교</Link>에 모아 두었어요.
       </p>
 
       <p>

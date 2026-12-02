@@ -68,6 +68,25 @@ export default async function CountryPage({ params }) {
       </h1>
       <p className={styles.lead}>{country.intro}</p>
 
+      {/* "나라 인사말"을 찾아온 사람이 바로 답을 보도록, 가장 많이 쓰는 두 마디를 맨 위에 둡니다 */}
+      <div className={styles.quickHello}>
+        <p className={styles.quickHelloTitle}>바로 쓰는 {country.language} 인사</p>
+        <ul>
+          {country.phrases.slice(0, 2).map((p) => (
+            <li key={p.meaning_kr}>
+              <span className={styles.quickHelloKr}>{p.meaning_kr}</span>
+              <span lang={country.lang_code} className={styles.quickHelloLocal}>
+                {p.text_local}
+              </span>
+              <span className={styles.quickHelloReading}>{p.pronunciation_kr}</span>
+            </li>
+          ))}
+        </ul>
+        <p className={styles.quickHelloMore}>
+          더 많은 표현과 {country.name} 이름 미리보기는 아래 &lsquo;{country.name} 여행 미리 알아두기&rsquo;에 있어요.
+        </p>
+      </div>
+
       <section className={styles.section} aria-labelledby="cities">
         <h2 id="cities" className={styles.sectionTitle}>
           어느 도시로 가세요?
