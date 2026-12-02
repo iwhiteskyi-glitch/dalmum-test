@@ -89,7 +89,11 @@ const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6,
 const FIRST_HINT = "[굴리기]를 눌러 주사위를 던져요";
 const HOLD_HINT = "남길 주사위를 눌러 찜하고, 다시 굴리거나 칸을 골라요";
 const PICK_HINT = "점수판에서 적을 칸을 골라요";
-const hintOf = (turn) => (turn.rolls === 0 ? FIRST_HINT : canRoll(turn) ? HOLD_HINT : PICK_HINT);
+/** 찜을 켜고 끌 수 있는 때: 한 번 이상 굴렸고 굴릴 기회가 남았을 때(5개를 다 찜해도 풀 수 있어요) */
+const canHold = (turn) => turn.rolls > 0 && turn.rolls < ROLLS_PER_TURN;
+const ALL_HELD_HINT = "5개를 모두 찜했어요. 칸을 고르거나, 주사위를 다시 눌러 찜을 풀어요";
+const hintOf = (turn) =>
+  turn.rolls === 0 ? FIRST_HINT : canRoll(turn) ? HOLD_HINT : canHold(turn) ? ALL_HELD_HINT : PICK_HINT;
 
 /** 주사위 하나(점으로 그려요) */
 export function Die({ value, held = false, rolling = false, onClick, disabled = true, slot }) {
@@ -177,7 +181,7 @@ function Board({ sheet, turn, rolling, active, preview, message, onRoll, onHold,
     onRoll();
   };
   const hold = (slot) => {
-    if (!canAct || turn.rolls === 0 || !canRoll(turn)) return;
+    if (!canAct || !canHold(turn)) return;
     onHold(slot);
   };
 
@@ -271,9 +275,9 @@ function Board({ sheet, turn, rolling, active, preview, message, onRoll, onHold,
               key={slot}
               slot={slot}
               value={spinning ? spin[slot] : value}
-              held={turn.held[slot] && turn.rolls > 0 && !footer}
+              held={turn.held[slot] && canHold(turn) && !footer}
               rolling={spinning}
-              disabled={!canAct || turn.rolls === 0 || !canRoll(turn)}
+              disabled={!canAct || !canHold(turn)}
               onClick={() => hold(slot)}
             />
           );
