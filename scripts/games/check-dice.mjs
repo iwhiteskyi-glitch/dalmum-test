@@ -141,6 +141,7 @@ function step(dist) {
 const d1 = firstMost.map((v) => v / 7776);
 const d3 = step(step(d1));
 console.log(`\n[다섯 같은 눈만 노려 3번까지 굴리면] ${pct(d3[5], 2)} (한 번에는 ${pct(d1[5], 2)}, 2번까지는 ${pct(step(d1)[5], 2)})`);
+console.log(`  12차례 모두 다섯 같은 눈만 노리면 한 판에 한 번 이상 나올 확률: ${pct(1 - (1 - d3[5]) ** 12)}`);
 
 /* ---------- 컴퓨터 혼자 한 판(단계별) ---------- */
 function soloGame(level, rnd) {
@@ -193,7 +194,7 @@ check(`단계 설명의 평균 점수가 지금 계산과 같음 (${averages.joi
 check("단계가 오를수록 평균이 높아짐", averages.every((v, i) => i === 0 || v > averages[i - 1]));
 
 /* ---------- 단계별 컴퓨터끼리 겨루면: 10단계를 상대로 이길 확률 ---------- */
-console.log("\n[10단계 컴퓨터를 상대로 이길 확률] (단계마다 1000판, 비기면 반 판)");
+console.log("\n[10단계 컴퓨터와 각자 한 판씩 한 점수 견주기] (단계마다 1000번, 비기면 반 번. 실제 대결에서 10단계는 마지막 칸에 넘을 점수를 노려서 조금 더 세요)");
 for (const level of [1, 4, 7, 9]) {
   const ra = seededRandom(5000 + level);
   const rb = seededRandom(9000 + level);

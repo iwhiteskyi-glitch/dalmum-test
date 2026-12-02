@@ -194,7 +194,8 @@ function Board({ sheet, turn, rolling, active, preview, message, onRoll, onHold,
       const k = keys.current;
       if (e.key >= "1" && e.key <= "5") {
         k.hold(Number(e.key) - 1);
-      } else if (e.key === "r" || e.key === "R" || (e.key === " " && !onButton)) {
+      } else if (e.key === "r" || e.key === "R" || e.key === " ") {
+        // Space는 초점이 칸·주사위에 있어도 늘 굴리기예요(눌린 칸에 바로 적히는 사고를 막아요)
         e.preventDefault();
         k.roll();
       } else if (e.key === "Enter" && !onButton && k.selected) {
@@ -481,7 +482,7 @@ function VsPlay({ level, startStreak, onNext, onExit, onRecorded }) {
   const written = round.written;
   let message;
   if (over) message = null;
-  else if (viewed !== round.turn) message = myTurn ? "내 차례예요! [나]를 눌러 내 점수판으로 돌아가요" : `${WHO[viewed]} 점수판을 보는 중이에요`;
+  else if (viewed !== round.turn) message = myTurn ? "내 차례예요! [나]를 눌러 내 점수판으로 돌아가요" : `${viewed === ME ? "내" : "컴퓨터"} 점수판을 보는 중이에요`;
   else if (myTurn) message = written && written.id === BOT && round.current.rolls === 0 ? `컴퓨터: ${NAMES[written.category]}에 ${written.points}점 · 내 차례예요` : `내 차례 · ${hintOf(round.current)}`;
   else message = written && written.id === ME && round.current.rolls === 0 ? `나: ${NAMES[written.category]}에 ${written.points}점 · 컴퓨터 차례예요` : "컴퓨터가 굴리는 중…";
 
@@ -707,7 +708,11 @@ export default function DiceGame() {
                   {record.vsStreakSaved ? `이어서 하기 · ${record.vsStreakSaved}연승부터` : "무한 연승 시작"}
                 </button>
                 {record.vsStreakSaved > 0 && (
-                  <button type="button" className={styles.slideBack} onClick={() => window.confirm(`이어 하던 ${record.vsStreakSaved}연승은 사라져요. 최고 기록은 그대로예요. 처음부터 할까요?`) && startVs(ENDLESS)}>
+                  <button type="button" className={styles.slideBack} onClick={() => {
+                      if (!window.confirm(`이어 하던 ${record.vsStreakSaved}연승은 사라져요. 최고 기록은 그대로예요. 처음부터 할까요?`)) return;
+                      clearVsSaved();
+                      startVs(ENDLESS);
+                    }}>
                     처음부터 다시
                   </button>
                 )}
@@ -727,12 +732,12 @@ export default function DiceGame() {
 const VS_NOTES = [
   "더 굴릴 수 있어도 서둘러 적을 때가 많아요",
   "서둘러 적는 일이 줄어요",
-  "많이 나온 눈을 끝까지 모아요",
+  "많이 나온 눈을 모으고, 서두르는 일은 드물어요",
   "가끔 확률을 따져요",
   "확률을 따지는 때가 늘어요",
   "절반 넘게 확률을 따져요",
   "거의 늘 확률을 따져요",
-  "늘 확률을 따져요",
+  "늘 확률을 따지고, 남은 칸도 조금 내다봐요",
   "남은 칸과 보너스까지 내다봐요",
   "가장 센 컴퓨터",
 ];
