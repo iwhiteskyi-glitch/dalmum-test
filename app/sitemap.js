@@ -4,6 +4,7 @@ import { COUNTRIES, cityPath } from "@/lib/travel/data";
 import { ILGAN_SLUGS, ilganHref } from "@/lib/fortune/ilgan";
 import { PAGE_IDS as DREAM_PAGE_IDS, dreamHref } from "@/lib/dream/pageIds";
 import { TTI_SLUGS } from "@/lib/fortune/tti";
+import { hiddenFromGoogle } from "@/lib/googleIndex";
 
 export default function sitemap() {
   const now = new Date();
@@ -99,15 +100,18 @@ export default function sitemap() {
     priority: r.priority,
   });
 
+  // 구글 검색에서 빼는 페이지는 여기 말고 /sitemap-recheck.xml에 적어요(lib/googleIndex.js).
+  const shown = (r) => !hiddenFromGoogle(r.path);
+
   return [
     ...staticRoutes.map(entry),
     ...cornerRoutes.map(entry),
-    ...fortuneRoutes.map(entry),
+    ...fortuneRoutes.filter(shown).map(entry),
     ...gunghapRoutes.map(entry),
     ...gwansangRoutes.map(entry),
-    ...dreamRoutes.map(entry),
+    ...dreamRoutes.filter(shown).map(entry),
     ...gamesRoutes.map(entry),
-    ...travelRoutes.map(entry),
+    ...travelRoutes.filter(shown).map(entry),
     ...READS.map((r) => ({
       url: `${SITE.url}/reads/${r.slug}`,
       lastModified: new Date(r.date),
