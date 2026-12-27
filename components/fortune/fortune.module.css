@@ -628,6 +628,7 @@
   font-size: 12.5px;
   color: var(--muted-ink);
   text-align: center;
+  text-wrap: balance;
   line-height: 1.6;
 }
 
@@ -1209,7 +1210,7 @@
   background: var(--f);
   color: #fff;
 }
-/* 메뉴가 넷이라 좁은 폰에서는 간격을 줄여 한 줄에 들어가게 해요 */
+/* 좁은 폰에서는 간격을 줄여 한 줄에 들어가게 해요 */
 @media (max-width: 420px) {
   .cornerNav {
     gap: 2px;
@@ -1223,6 +1224,24 @@
 @media (max-width: 340px) {
   .cornerNavItem {
     padding: 8px 5px;
+  }
+}
+/* 메뉴가 다섯이면 칸 여백을 화면 폭에 맞춰요: 360px 폰까지 한 줄, 더 좁으면 세 칸 + 두 칸 */
+.cornerNavMany .cornerNavItem {
+  padding-inline: clamp(5px, (100vw - 340px) / 10, 18px);
+}
+@media (max-width: 420px) {
+  .cornerNavMany .cornerNavItem {
+    padding-inline: clamp(5px, (100vw - 305px) / 10, 18px);
+  }
+}
+@media (max-width: 345px) {
+  .cornerNavMany {
+    width: 100%;
+  }
+  .cornerNavMany .cornerNavItem {
+    flex: 1 0 30%;
+    text-align: center;
   }
 }
 

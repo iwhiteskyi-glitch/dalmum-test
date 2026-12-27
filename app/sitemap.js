@@ -32,6 +32,7 @@ export default function sitemap() {
     ...TTI_SLUGS.map((slug) => ({ path: `/fortune/tti/${slug}`, priority: 0.6, changeFrequency: "daily" })),
     { path: "/fortune/saeun", priority: 0.85, changeFrequency: "monthly" },
     { path: "/fortune/saju", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/fortune/tarot", priority: 0.8, changeFrequency: "weekly" },
     ...ILGAN_SLUGS.map((_, i) => ({
       path: ilganHref(i),
       priority: 0.5,
