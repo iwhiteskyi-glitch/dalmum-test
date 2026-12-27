@@ -148,6 +148,24 @@ export default function Home() {
               ↗
             </span>
           </a>
+          {/* go.html이 폰 종류를 보고 스토어로 보내 줘요. s= 는 어디서 눌렀는지 세는 이름표라 재미로봄 것은 jaemirobom으로 */}
+          <a
+            className={styles.otherSvcCard}
+            href="https://cdn.knchocompany.com/site/go.html?s=jaemirobom"
+            target="_blank"
+            rel="noopener"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- 44px 작은 아이콘이라 그대로 씀 */}
+            <img className={`${styles.otherSvcIcon} ${styles.otherSvcTile}`} src="/other/meteorhythm.png" width={44} height={44} alt="" loading="lazy" />
+            <span className={styles.otherSvcBody}>
+              <strong>메테오리듬</strong>
+              <span>한 손으로 즐기는 별자리 리듬 게임</span>
+              <small>아이폰·안드로이드 앱 받는 곳으로 이동해요</small>
+            </span>
+            <span className={styles.otherSvcArrow} aria-hidden="true">
+              ↗
+            </span>
+          </a>
           <a
             className={styles.otherSvcCard}
             href="https://www.youtube.com/channel/UC2sFQ9wYDxyJp9zDSFB7QNA"
