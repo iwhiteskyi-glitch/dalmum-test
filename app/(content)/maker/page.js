@@ -7,7 +7,7 @@ import { SITE } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "만든 사람",
   description:
-    "재미로봄을 만든 KN을 소개합니다. 직접 만든 앱 '맛집기록'·'비행기오락실', 웹사이트 '쇼핑 피팅 매니저', 유튜브 '너머를 보다'와 블로그 등 다른 곳에서도 만나보세요.",
+    "재미로봄을 만든 KN을 소개합니다. 직접 만든 앱 '맛집기록'·'비행기오락실'·'메테오리듬', 웹사이트 '쇼핑 피팅 매니저', 유튜브 '너머를 보다'와 블로그 등 다른 곳에서도 만나보세요.",
   path: "/maker",
 });
 
@@ -32,6 +32,18 @@ const WORKS = [
     desc: "오목·장기·체스·빙고·그림 맞히기 같은 보드·파티 게임을 모은 앱이에요. 비행기 모드에서도 블루투스·와이파이만 켜면 옆자리 친구 폰과 바로 연결되고, 혼자서는 컴퓨터와 단계별로 겨루거나 오늘의 퍼즐을 풀 수 있어요.",
     meta: "무료 · 안드로이드",
     links: [{ label: "Google Play에서 보기", href: "https://play.google.com/store/apps/details?id=com.kncho.airplanearcade" }],
+    ready: true,
+  },
+  {
+    key: "app-meteorhythm",
+    kind: "앱",
+    title: "메테오리듬",
+    desc: "별똥별이 발판에 내려앉는 순간에 맞춰 화면을 톡 치는, 한 손으로 즐기는 별자리 리듬 게임이에요. 판을 깨면 별이 켜지고 선이 이어져 별자리가 완성되고, 별자리마다 노래와 밤하늘이 달라요.",
+    meta: "무료 (광고·앱 내 구입 있음)",
+    links: [
+      { label: "App Store에서 보기", href: "https://apps.apple.com/kr/app/id6846016150" },
+      { label: "Google Play에서 보기", href: "https://play.google.com/store/apps/details?id=com.kncho.meteorhythm&referrer=utm_source%3Djaemirobom%26utm_medium%3Dsocial" },
+    ],
     ready: true,
   },
   {
