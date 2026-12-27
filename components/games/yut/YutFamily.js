@@ -9,6 +9,7 @@ import { LANDED_MS } from "@/lib/games/yut/timing";
 import { throwOf, throwsAgain, tossSticks } from "@/lib/games/yut/yut";
 import { HAVE, loadFamily, MINUTES, saveFamily, SIDE_OPTIONS, sticksFor } from "@/lib/games/yut/family";
 import { Pop, SIDE_NAMES, stepsText, THROW_NAMES, ThrowPicture, Tray } from "./parts";
+import { useThrowPress } from "./useThrowPress";
 import { useShowResult } from "./YutVs";
 import YutSticks from "./YutSticks";
 import YutTable from "./YutTable";
@@ -29,8 +30,8 @@ const HAVE_TEXT = {
 function Choice({ label, options, value, onPick, text }) {
   return (
     <div className={styles.optRow}>
-      <span id={`yut-opt-${label}`}>{label}</span>
-      <div className={styles.optBtns} role="group" aria-labelledby={`yut-opt-${label}`}>
+      <span aria-hidden="true">{label}</span>
+      <div className={styles.optBtns} role="group" aria-label={label}>
         {options.map((option) => (
           <button key={String(option)} type="button" className={option === value ? styles.optOn : ""} aria-pressed={option === value} onClick={() => onPick(option)}>
             {text(option)}
@@ -162,10 +163,12 @@ export function FamilyGame({ options, saved, onExit, onAgain }) {
     <div className={styles.play}>
       <div className={games.slideTop}>
         <span className={games.slideTitle}>
-          가족끼리 · {options.sides}편 · 말 {options.pieces}개
+          <span className={styles.titleMore}>가족끼리 · </span>
+          {options.sides}편 · 말 {options.pieces}개
         </span>
         <span className={styles.topBtns}>
-          {!over && (
+          {/* 진짜 윷은 마지막 결과를 잘못 눌러도 고칠 수 있게, 판이 끝난 뒤에도 남겨 둬요 */}
+          {(!over || manual) && (
             <button type="button" className={games.slideBack} disabled={backTo < 0} onClick={undo}>
               ↩ 되돌리기
             </button>
@@ -204,18 +207,16 @@ export function ThrowOnly({ back, onExit }) {
   const [turn, setTurn] = useState({ tray: [], done: true });
   const [log, setLog] = useState([]);
   const [pop, setPop] = useState(null);
-  const [holding, setHolding] = useState(false);
   const panelRef = useRef(null);
 
   const toss = () => {
-    setHolding(false);
-    if (throwing) return;
     if (turn.done && turn.tray.length > 0) {
       setLog([turn.tray, ...log].slice(0, LOG_MAX));
       setTurn({ tray: [], done: false });
     }
     setThrowing({ seq: (resting?.seq ?? 0) + 1, sticks: tossSticks(Math.random) });
   };
+  const { holding, press } = useThrowPress(!throwing, toss);
   useEffect(() => {
     if (!throwing) return;
     const timer = setTimeout(() => {
@@ -253,7 +254,7 @@ export function ThrowOnly({ back, onExit }) {
         </button>
       </div>
       <div className={styles.throwPanel} ref={panelRef}>
-        <YutSticks resting={resting} throwing={throwing} back={back} shaking={holding} onClick={toss} />
+        <YutSticks resting={resting} throwing={throwing} back={back} shaking={holding} press={throwing ? null : press} />
         <Pop message={pop} />
       </div>
       <div className={styles.throwTray}>
@@ -267,11 +268,7 @@ export function ThrowOnly({ back, onExit }) {
         type="button"
         className={`${games.primary} ${styles.throwBtn}`}
         disabled={Boolean(throwing)}
-        onPointerDown={() => setHolding(true)}
-        onPointerUp={() => setHolding(false)}
-        onPointerLeave={() => setHolding(false)}
-        onPointerCancel={() => setHolding(false)}
-        onClick={toss}
+        {...press}
       >
         던지기
       </button>

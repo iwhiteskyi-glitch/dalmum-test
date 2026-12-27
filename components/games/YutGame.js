@@ -193,7 +193,7 @@ export default function YutGame() {
           <FamilyMenu onStart={(options, saved) => start(options.have === "board" ? { kind: "throw", back: options.back } : { kind: "family", options, saved })} />
         </section>
       )}
-      <p className={styles.saveNote}>기록과 하던 판은 이 기기의 브라우저에만 저장돼요. 다른 기기에서는 처음부터 시작해요.</p>
+      <p className={styles.saveNote}>기록과 가족끼리 하던 판은 이 기기의 브라우저에만 저장돼요. 다른 기기에서는 처음부터 시작해요.</p>
     </div>
   );
 }

@@ -5,7 +5,10 @@
    윷판을 되도록 크게 하되, 머리말·이름표·나온 윷·던지기 버튼까지 한 화면에 들어가게 맞춥니다. */
 .play {
   --vh: 100vh;
-  margin-top: 4px;
+  margin: 4px -20px 0;
+  padding: 0 20px;
+  /* 도착한 말이 판 밖으로 날아가는 동안 휴대폰 화면이 옆으로 밀리지 않게(화면 끝에서 잘라요) */
+  overflow-x: clip;
 }
 @supports (height: 100svh) {
   .play {
@@ -14,7 +17,8 @@
 }
 .table {
   --board: max(252px, min(100vw - 40px, 480px, var(--vh) - 316px));
-  --mat: clamp(96px, var(--vh) - 214px - var(--board), 150px);
+  /* 멍석 높이. 옆의 글과 버튼 자리(약 140px)가 남게 화면 폭에도 맞춰요(멍석 폭은 높이의 1.5배) */
+  --mat: clamp(84px, min(var(--vh) - 214px - var(--board), (100vw - 190px) / 1.5), 150px);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -128,6 +132,16 @@
 }
 .cardText b {
   font-size: 14px;
+  white-space: nowrap;
+}
+@media (max-width: 350px) {
+  .cardPlane {
+    width: 18px;
+    height: 18px;
+  }
+  .titleMore {
+    display: none;
+  }
 }
 .cardText small {
   font-size: 12px;
@@ -481,6 +495,15 @@
   width: 20px;
   height: 20px;
 }
+@media (max-width: 350px) {
+  .legend {
+    font-size: 12px;
+  }
+  .legend img {
+    width: 16px;
+    height: 16px;
+  }
+}
 .chip {
   position: relative;
   display: inline-flex;
@@ -602,6 +625,9 @@ button.chip:disabled {
   height: var(--mat);
   aspect-ratio: 3 / 2;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
   touch-action: manipulation;
 }
 .matOn {
@@ -668,7 +694,9 @@ button.chip:disabled {
   width: 100%;
   min-height: 48px;
   font-size: 18px;
-  touch-action: manipulation;
+  /* 흔드느라 누른 채 손가락이 조금 움직여도 화면이 밀리지 않게 */
+  touch-action: none;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }

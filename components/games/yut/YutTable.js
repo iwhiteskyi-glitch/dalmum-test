@@ -11,6 +11,7 @@ import { eventMs, LANDED_MS, landMs } from "@/lib/games/yut/timing";
 import { FINISH_SPOT, HOME, spotOf } from "@/lib/games/yut/yut";
 import { Cards, Choices, MARK_TEXT, Pop, SIDE_COLORS, stepsText, THROW_NAMES, ThrowPicture, Tray } from "./parts";
 import { useShow } from "./useShow";
+import { useThrowPress } from "./useThrowPress";
 import YutBoard from "./YutBoard";
 import YutSticks from "./YutSticks";
 
@@ -117,23 +118,8 @@ export default function YutTable({ play, names, wins, me = null, isMine, turnTex
 
   /* ---------- 던지기 ---------- */
   const throwable = settled && myTurn && canThrow(shown);
-  const [holding, setHolding] = useState(false);
-  const throwNow = () => {
-    setHolding(false);
-    if (throwable && !manual) onThrow(shown.seq);
-  };
-  const hold = () => throwable && !manual && setHolding(true);
-  // 누른 채 밖에서 손을 떼도 흔들림이 멈추게
-  useEffect(() => {
-    if (!holding) return;
-    const stop = () => setHolding(false);
-    window.addEventListener("pointerup", stop);
-    window.addEventListener("pointercancel", stop);
-    return () => {
-      window.removeEventListener("pointerup", stop);
-      window.removeEventListener("pointercancel", stop);
-    };
-  }, [holding]);
+  const throwNow = () => onThrow(shown.seq);
+  const { holding, press } = useThrowPress(throwable && !manual, throwNow);
   // 키보드: Space·R로 던져요(버튼에 초점이 있으면 버튼이 먼저예요)
   const throwRef = useRef(throwNow);
   throwRef.current = throwNow;
@@ -199,14 +185,15 @@ export default function YutTable({ play, names, wins, me = null, isMine, turnTex
   } else if (event?.kind === "throw") hint = thrown ? "" : "윷을 던졌어요";
   else if (event?.kind === "move") hint = "말이 움직여요";
 
-  // 마지막에 던진 모양이 그대로 누워 있어요(말이 움직이는 동안에도)
-  const [resting, setResting] = useState(null);
-  if (shown.last?.kind === "throw" && resting?.seq !== shown.seq) setResting({ seq: shown.seq, sticks: shown.last.sticks });
   const throwing = useMemo(
     () => (current?.last?.kind === "throw" ? { seq: current.seq, sticks: current.last.sticks } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [eventSeq],
   );
+  // 누워 있는 모양: 다 떨어지면 방금 던진 모양으로 바뀌고, 말이 움직이는 동안에도 그대로 있어요
+  const [resting, setResting] = useState(null);
+  const fallen = thrown ? throwing : shown.last?.kind === "throw" ? { seq: shown.seq, sticks: shown.last.sticks } : null;
+  if (fallen && resting?.seq !== fallen.seq) setResting(fallen);
 
   const isOff = useCallback((result) => choosing && !targets.some((t) => t.result === result), [choosing, targets]);
   const turn = shown.winner === null ? shown.turn : null;
@@ -240,7 +227,7 @@ export default function YutTable({ play, names, wins, me = null, isMine, turnTex
           <>
             <Tray tray={tray} back={shown.rules.back} fresh={thrown} isOff={isOff} />
             <div className={`${styles.bottom} ${manual ? styles.bottomManual : ""}`}>
-              {!manual && <YutSticks resting={resting} throwing={throwing} back={shown.rules.back} shaking={holding} toward={boardRef} onClick={throwable ? throwNow : undefined} />}
+              {!manual && <YutSticks resting={resting} throwing={thrown ? null : throwing} back={shown.rules.back} shaking={holding} toward={boardRef} press={throwable ? press : null} />}
               <div className={styles.controls}>
                 <p className={styles.status} style={turn === null ? undefined : { "--side": SIDE_COLORS[turn] }}>
                   <b className={myTurn ? styles.statusMine : ""}>{turn === null ? "" : turnText(shown)}</b>
@@ -256,7 +243,7 @@ export default function YutTable({ play, names, wins, me = null, isMine, turnTex
                     ))}
                   </div>
                 ) : (
-                  <button type="button" className={`${games.primary} ${styles.throwBtn}`} disabled={!throwable} onPointerDown={hold} onClick={throwNow}>
+                  <button type="button" className={`${games.primary} ${styles.throwBtn}`} disabled={!throwable} {...press}>
                     던지기
                   </button>
                 )}

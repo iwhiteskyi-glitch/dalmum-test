@@ -69,6 +69,13 @@ function Puzzle({ text, result, onSolved, onExit }) {
     const kept = history.slice(0, count);
     setHistory([...kept.slice(0, -1), { ...kept[count - 1], seq: play.seq + 1, last: null }]);
   };
+  /** 푼 뒤에 처음부터 다시: 되돌린 횟수와 힌트도 새로 세요 */
+  const again = () => {
+    undos.current = 0;
+    hintUsed.current = false;
+    goingBack.current = true; // 이 되돌리기는 횟수에 넣지 않아요
+    rewind(1);
+  };
   const showHint = () => {
     const answer = answerFrom(play);
     hintUsed.current = true;
@@ -185,7 +192,7 @@ function Puzzle({ text, result, onSolved, onExit }) {
               <button type="button" className={games.primary} onClick={onExit}>
                 처음으로
               </button>
-              <button type="button" className={games.btn} onClick={() => rewind(1)}>
+              <button type="button" className={games.btn} onClick={again}>
                 다시 풀어 보기
               </button>
             </div>

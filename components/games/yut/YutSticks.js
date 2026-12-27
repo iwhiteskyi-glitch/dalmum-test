@@ -47,7 +47,12 @@ const Stick = memo(function Stick({ index, from, to, wasFlat, isFlat, marked, le
       offset: t / duration,
       transform: stickStyle(valueAt(m.x, t), valueAt(m.y, t), valueAt(m.turn, t), valueAt(m.scale, t), valueAt(m.width, t)),
     }));
-    const face = (up) => m.flat.at.map((t, i) => ({ offset: Math.min(1, Math.max(0, t / duration)), opacity: up ? m.flat.value[i] : 1 - m.flat.value[i] }));
+    // 끝(offset 1)까지 적어요. 비워 두면 브라우저가 떨어진 뒤에 던지기 전 면으로 되돌려요
+    const face = (up) =>
+      [...m.flat.at, duration].map((t, i) => {
+        const value = m.flat.value[Math.min(i, m.flat.value.length - 1)];
+        return { offset: Math.min(1, Math.max(0, t / duration)), opacity: up ? value : 1 - value };
+      });
     const runs = [outer.current.animate(path, timing), flat.current.animate(face(true), timing), round.current.animate(face(false), timing)];
     return () => runs.forEach((run) => run.cancel());
     // 던질 때마다(떨어질 자리가 새로 정해질 때) 한 번
@@ -68,8 +73,9 @@ const Stick = memo(function Stick({ index, from, to, wasFlat, isFlat, marked, le
 /**
  * resting: 지금 누워 있는 모양 { seq, sticks }(아직 없으면 null) · throwing: 던지는 중인 모양(떨어지면 resting이 돼요)
  * back: 빽도가 있는 판이면 첫 윷가락의 배에 표시가 있어요 · toward: 날아오를 때 그 위로 기울 요소(윷판)의 ref
+ * press: 멍석을 눌러도 던질 수 있을 때의 누르기(useThrowPress), 아니면 null
  */
-export default function YutSticks({ resting, throwing, back, shaking, toward, onClick }) {
+export default function YutSticks({ resting, throwing, back, shaking, toward, press }) {
   const mat = useRef(null);
   const lean = useRef(0);
   const from = resting ?? { seq: 0, sticks: FIRST_STICKS };
@@ -99,7 +105,7 @@ export default function YutSticks({ resting, throwing, back, shaking, toward, on
   }, [seq]);
 
   return (
-    <div className={`${styles.mat} ${onClick ? styles.matOn : ""}`} onClick={onClick} aria-hidden="true">
+    <div className={`${styles.mat} ${press ? styles.matOn : ""}`} {...press} aria-hidden="true">
       <div ref={mat} className={styles.fill}>
         <Art shapes={MAT} w={MAT_W} h={MAT_H} className={styles.fill} />
       </div>

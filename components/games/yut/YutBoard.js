@@ -189,6 +189,8 @@ export default function YutBoard({ sides, view = 0, motion, jumps, turn, movable
       ))}
 
       {pieces.map(({ side, k, place, key }) => {
+        // 도착한 말은 별로 보여 줘요(판 밖에 투명하게 두면 휴대폰 화면이 옆으로 밀려요)
+        if (place === HOME) return null;
         const spot = isOnBoard(place) ? spots[side][k] : null;
         const together = spot === null ? [] : spots[side].flatMap((other, i) => (other === spot ? [i] : []));
         return (
