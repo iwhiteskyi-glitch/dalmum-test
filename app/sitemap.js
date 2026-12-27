@@ -57,6 +57,7 @@ export default function sitemap() {
   // 미니게임 코너: 게임 목록 + 게임별 페이지.
   const gamesRoutes = [
     { path: "/games", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/games/yut", priority: 0.75, changeFrequency: "daily" },
     { path: "/games/omok", priority: 0.75, changeFrequency: "monthly" },
     { path: "/games/othello", priority: 0.75, changeFrequency: "monthly" },
     { path: "/games/janggi", priority: 0.75, changeFrequency: "monthly" },
