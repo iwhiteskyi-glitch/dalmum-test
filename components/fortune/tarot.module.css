@@ -1,0 +1,487 @@
+/* 타로 '오늘의 한 장'. 바깥 묶음·흰 카드·금빛 상자는 today.module.css 것을 그대로 쓰고,
+   여기에는 카드 모양과 늘어놓은 무대만 있어요. 카드 크기는 모두 --w(카드 너비) 하나로 정해요. */
+
+/* ---------- 카드 한 장 ---------- */
+.front {
+  position: relative;
+  display: block;
+  width: var(--w);
+  aspect-ratio: 236 / 382;
+  padding: calc(var(--w) * 0.038) calc(var(--w) * 0.038) 0;
+  border-radius: calc(var(--w) * 0.064);
+  background: #fdf5e4;
+  box-shadow: inset 0 0 0 1px #dccfb2;
+  font-size: calc(var(--w) * 0.09);
+  /* 카드 속 이름은 그림의 일부라서, 글자를 크게 해 둔 폰에서도 카드 크기만 따라요(이름은 카드 옆에 따로 있어요) */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.front img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border: max(1px, calc(var(--w) * 0.0064)) solid #2f2733;
+  border-radius: calc(var(--w) * 0.03);
+  background: #f3e6cb;
+}
+.plate {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  height: 2.1em;
+  color: #2f2733;
+  line-height: 1;
+  white-space: nowrap;
+}
+.plate i {
+  color: #c8402b;
+  font-style: normal;
+}
+.rear {
+  display: block;
+  width: var(--w);
+  aspect-ratio: 236 / 382;
+  border-radius: calc(var(--w) * 0.064);
+  background: #22305f url("/tarot/back.webp") center / 100% 100%;
+}
+.mini {
+  display: block;
+  width: var(--w, 64px);
+  aspect-ratio: 2 / 3;
+  padding: 3px;
+  border-radius: 7px;
+  background: #fdf5e4;
+  box-shadow: 0 0 0 1px #dccfb2, 0 3px 8px rgba(40, 25, 60, 0.16);
+}
+.mini img,
+.noArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.noArt {
+  display: grid;
+  place-items: center;
+  background: #f3e6cb;
+  color: #8a7a5c;
+  font-weight: 800;
+}
+
+/* ---------- 무대 ---------- */
+.stage {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  scroll-margin-top: 68px;
+  border-radius: var(--radius-xl);
+  color: #fff;
+  background: radial-gradient(circle at 85% 0%, rgba(109, 97, 220, 0.75) 0%, transparent 55%),
+    linear-gradient(180deg, var(--f-dark1), var(--f-dark2));
+  box-shadow: 0 14px 34px rgba(42, 34, 102, 0.22);
+}
+.pickArea {
+  padding: 20px 0 22px;
+  text-align: center;
+}
+.guide {
+  margin: 0;
+  padding: 0 16px;
+  font-size: 19px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.guideSub {
+  margin: 5px 0 0;
+  padding: 0 16px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--f-text-soft);
+  text-wrap: balance;
+}
+
+/* 오늘 카드가 있는지 보기 전에는 비워 둬요(이미 뽑은 사람에게 '골라 보세요'가 번쩍 보이지 않게) */
+.unready {
+  visibility: hidden;
+}
+
+/* 늘어놓은 카드: 두 줄, 줄마다 부채처럼 살짝 휘게 */
+.spread {
+  /* 무대 너비의 절반과 카드 너비. 무대 기준 단위(cqw)를 모르는 옛 브라우저에서는 화면 너비로 어림해요 */
+  --half: min(50vw - 28px, 348px);
+  --cw: clamp(62px, 19.5vw, 112px);
+  --ch: calc(var(--cw) * 1.619);
+  position: relative;
+  height: calc(var(--ch) * 2 + 30px);
+  margin-top: 16px;
+}
+.back {
+  --x: calc(var(--t) * (var(--half) - var(--cw) / 2 - 16px));
+  --y: calc(var(--row) * (var(--ch) + 6px) + var(--t) * var(--t) * 12px);
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--cw) / 2);
+  width: var(--cw);
+  height: var(--ch);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--cw) * 0.064);
+  background: #22305f url("/tarot/back.webp") center / 100% 100%;
+  box-shadow: 0 2px 7px rgba(15, 8, 40, 0.45);
+  cursor: pointer;
+  transform: translate(var(--x), var(--y)) rotate(calc(var(--t) * 7deg));
+  transition: translate 0.18s ease, opacity 0.3s ease, box-shadow 0.18s ease;
+  animation: deal 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+  animation-delay: calc(var(--i) * 16ms);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@keyframes deal {
+  from {
+    transform: translate(0, calc(var(--ch) * 0.6)) rotate(0deg);
+    opacity: 0;
+  }
+}
+.back:focus-visible {
+  z-index: 2;
+  translate: 0 -12px;
+  outline: 3px solid var(--f-gold);
+  outline-offset: 1px;
+}
+.back:active {
+  z-index: 2;
+  translate: 0 -12px;
+}
+@media (hover: hover) {
+  .back:hover {
+    z-index: 2;
+    translate: 0 -12px;
+    box-shadow: 0 10px 18px rgba(15, 8, 40, 0.5);
+  }
+}
+/* 한 장을 고르면 나머지는 아래로 물러나요 */
+.leaving {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 24px;
+  transition: opacity 0.3s ease, translate 0.35s ease;
+}
+@starting-style {
+  .leaving {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- 뒤집힌 카드와 한마디 ---------- */
+.opened {
+  position: relative;
+  padding: 24px 18px 22px;
+}
+.holder {
+  --w: min(236px, 62vw);
+  position: relative;
+  width: var(--w);
+  margin: 0 auto;
+  perspective: 1200px;
+}
+.holder::before {
+  content: "";
+  position: absolute;
+  inset: -26%;
+  background: radial-gradient(closest-side, rgba(226, 214, 255, 0.62) 45%, rgba(170, 150, 255, 0.28) 72%, transparent);
+}
+.fly {
+  position: relative;
+}
+.flip {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateY(180deg);
+  transition: transform 0.7s cubic-bezier(0.35, 0.1, 0.25, 1);
+}
+.faceUp {
+  transform: rotateY(0deg);
+}
+.flip > * {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 12px 20px rgba(15, 8, 40, 0.45));
+}
+.flip > .rear {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+.words {
+  margin-top: 18px;
+  text-align: center;
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 0.4s ease, translate 0.4s ease;
+}
+.wordsOn {
+  opacity: 1;
+  translate: 0 0;
+}
+.name {
+  margin: 0;
+  font-size: 27px;
+  line-height: 1.25;
+  outline: none;
+}
+.name small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--f-text-soft);
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.keys li {
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.words p {
+  text-wrap: balance;
+}
+
+/* ---------- 풀이 ---------- */
+.reading {
+  animation: rise 0.45s ease backwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.text {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.areas {
+  display: grid;
+  gap: 9px;
+  margin: 16px 0 0;
+}
+.areas div {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+.areas dt {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--f-deep);
+}
+.areas dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.ask {
+  margin: 16px 0 0;
+  padding: 12px 15px;
+  border-radius: var(--radius-md);
+  background: var(--f-soft);
+  color: var(--f-callout-ink);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.ask small {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 12.5px;
+  color: var(--f);
+}
+
+.past {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.past a {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.past b {
+  margin-top: 7px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.past small {
+  font-size: 12px;
+  color: var(--muted-ink);
+}
+
+.after {
+  margin-top: 18px;
+  text-align: center;
+}
+.after p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--f-callout-ink);
+  text-wrap: balance;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- 카드 사전 ---------- */
+.book {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.entry {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  scroll-margin: 80px 0;
+}
+.entry summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+  padding: 9px 32px 9px 9px;
+  cursor: pointer;
+  list-style: none;
+  --w: 56px;
+}
+.entry summary::-webkit-details-marker {
+  display: none;
+}
+.entry summary::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 6px);
+  right: 15px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted-ink);
+  border-bottom: 2px solid var(--muted-ink);
+  transform: rotate(45deg);
+}
+.entry[open] summary::after {
+  top: calc(50% - 1px);
+  transform: rotate(-135deg);
+}
+.entryHead {
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted-ink);
+}
+.entryHead strong {
+  font-size: 16px;
+  color: var(--ink);
+}
+.entryHead i {
+  color: #c8402b;
+  font-style: normal;
+}
+.entryHead small {
+  margin-left: 6px;
+  font-size: 12.5px;
+}
+.entryHead > span {
+  display: block;
+}
+.entryBody {
+  padding: 2px 14px 14px;
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+.entryBody p {
+  margin: 0;
+}
+.entryBody h4 {
+  margin: 10px 0 1px;
+  font-size: 13px;
+  color: var(--f-deep);
+}
+
+@supports (width: 1cqw) {
+  .spread {
+    --half: 50cqw;
+    --cw: clamp(62px, 23cqw, 112px);
+  }
+  .holder {
+    --w: min(236px, 74cqw);
+  }
+}
+@media (min-width: 640px) {
+  .guide {
+    font-size: 22px;
+  }
+  .opened {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 34px;
+    padding: 30px 34px;
+  }
+  .holder {
+    margin: 0;
+  }
+  .words {
+    margin: 0;
+  }
+  .name {
+    font-size: 34px;
+  }
+  .past {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .book {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .back,
+  .flip,
+  .words,
+  .leaving {
+    transition: none;
+  }
+}
