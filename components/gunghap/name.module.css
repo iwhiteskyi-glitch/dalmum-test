@@ -1,0 +1,487 @@
+/* 이름 궁합(/gunghap/name) 전용 부품. 카드 틀은 today.module.css·gunghap.module.css를 그대로 써요.
+   today.module.css의 .panel을 덮는 규칙은 불러오는 순서에 밀리지 않게 클래스를 두 번 적었어요. */
+
+/* ---------- 이름 적기 ---------- */
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.field span {
+  font-size: 14px;
+  font-weight: 800;
+}
+.field input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 8px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+}
+.field input::placeholder {
+  color: #b9adb4;
+  font-weight: 600;
+}
+.field input:focus-visible {
+  outline: 2px solid var(--f);
+  outline-offset: 1px;
+}
+.field input[aria-invalid] {
+  border-color: var(--el1);
+}
+@media (max-width: 380px) {
+  .fields {
+    gap: 5px;
+  }
+  .field input {
+    padding: 0 3px;
+  }
+}
+.times {
+  height: 56px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--f);
+}
+
+/* ---------- 공책 ---------- */
+.mine {
+  color: #b8481a;
+}
+.theirs {
+  color: #2b5da6;
+}
+.paper {
+  /* 이름이 길어질수록 칸·줄·글자를 함께 줄여요 */
+  --line: clamp(28px, calc(300px / var(--n)), 38px);
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 26px 12px 14px;
+  border-radius: 6px 6px 14px 14px;
+  /* space: 종이 폭이 얼마든 구멍이 끝에서 반쪽으로 잘리지 않게 간격을 맞춰요 */
+  background: radial-gradient(circle at 50% 11px, var(--hole, #4a1f0c) 3.5px, transparent 4px) 0 0 / 22px 22px space
+      no-repeat,
+    #fffdf6;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+.sheet {
+  padding-bottom: calc(var(--line) / 2);
+  background: repeating-linear-gradient(
+    transparent 0 calc(var(--line) - 1px),
+    #d3e2f0 calc(var(--line) - 1px) var(--line)
+  );
+}
+.row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: var(--line);
+}
+.row > span {
+  flex: none;
+  width: min(44px, calc(100% / var(--n)));
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-gaegu), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: clamp(19px, calc(240px / var(--n)), 32px);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.row > span:not(.mine, .theirs) {
+  color: #45414d;
+}
+/* 열 획이 넘는 글자의 두 자리 수는 조금 작게 적어서 옆 숫자와 붙지 않게 해요 */
+.row > .two {
+  font-size: clamp(15px, calc(190px / var(--n)), 29px);
+  letter-spacing: -0.06em;
+}
+.names > span {
+  font-family: inherit;
+  font-size: clamp(14px, calc(170px / var(--n)), 21px);
+  font-weight: 800;
+}
+.circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(2 * min(44px, 100% / var(--n)) + 20px);
+  height: calc(var(--line) + 8px);
+  transform: translate(-50%, -48%);
+  overflow: visible;
+}
+.circle path {
+  fill: none;
+  stroke: #d8392f;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+/* 한 줄씩 적히고, 끝나면 동그라미를 쳐요 */
+.writing .row > span {
+  animation: jot 0.22s ease-out backwards;
+  animation-delay: calc(var(--r) * var(--step) + var(--c) * 25ms);
+}
+.writing .circle path {
+  animation: draw 0.45s ease-out backwards;
+  animation-delay: calc((var(--r) + 1) * var(--step));
+}
+.later {
+  animation: rise 0.35s ease-out backwards;
+  animation-delay: var(--after);
+}
+@keyframes jot {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+/* 시작 전에는 숨겨 둬요. 둥근 선 끝이 점처럼 먼저 찍혀 보이거든요 */
+@keyframes draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .writing .row > span,
+  .writing .circle path,
+  .later {
+    animation: none;
+  }
+}
+
+/* ---------- 점수와 풀이 ---------- */
+.panel.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding-top: 20px;
+}
+.how {
+  margin: 12px 0 0;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--f-text-soft);
+}
+.example {
+  display: block;
+  margin-top: 4px;
+  font-weight: 800;
+  color: #fff;
+}
+.pair {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--f-text-soft);
+}
+.score {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--f-gold);
+}
+.score b {
+  margin-right: 2px;
+  font-size: 48px;
+}
+.panel a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+/* 갈색 판 위에서는 보통 초점 테두리가 흐려서 흰색으로 */
+.panel a:focus-visible,
+.panel button:focus-visible {
+  outline: 2.5px solid #fff;
+  outline-offset: 3px;
+}
+.note {
+  margin: 10px 2px 0;
+  text-wrap: pretty;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--f-text-soft);
+}
+@media (min-width: 700px) {
+  .panel.panel {
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: center;
+    gap: 18px 28px;
+    padding: 24px;
+  }
+  .orders {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+  .note {
+    text-wrap: balance;
+  }
+}
+
+/* ---------- 점수가 적힌 고르기 단추 ---------- */
+.choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.choice button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-height: 58px;
+  padding: 8px 6px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--f-text-soft);
+  font: inherit;
+  cursor: pointer;
+}
+.choice span {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.choice small {
+  font-size: 12px;
+}
+.choice b {
+  font-size: 18px;
+  font-weight: 800;
+}
+.choice button[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: var(--f-deep);
+}
+.choiceLight button {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--muted-ink);
+}
+.choiceLight button[aria-pressed="true"] {
+  border-color: var(--f);
+  background: var(--f-soft);
+}
+
+/* ---------- 획수 세기 ---------- */
+.people {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .people {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+}
+.personHead {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.personHead > span {
+  margin-right: 4px;
+}
+.personHead small {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-ink);
+}
+.letters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 8px;
+}
+.letters li {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: baseline;
+  gap: 2px 6px;
+  padding: 9px 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.letters b {
+  font-size: 19px;
+}
+.letters strong {
+  font-size: 14.5px;
+}
+.letters li span {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted-ink);
+}
+
+/* ---------- 닮은 곳 ---------- */
+.facts {
+  margin: 0;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 4px 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+}
+.facts > div:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+.facts > div:last-child {
+  padding-bottom: 0;
+}
+.facts dt {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--muted-ink);
+}
+.facts dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.facts dd small {
+  display: block;
+  font-size: 13.5px;
+  color: var(--muted-ink);
+}
+.jamo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jamo li {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+}
+.jamo span {
+  font-size: 12.5px;
+  color: var(--muted-ink);
+}
+
+/* ---------- 이번에 본 이름 ---------- */
+.seen {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.seen button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.seen button[aria-pressed="true"] {
+  border-color: var(--f);
+  background: var(--f-soft);
+}
+.seen b {
+  flex: none;
+  color: var(--f-deep);
+}
+@media (min-width: 560px) {
+  .seen {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.actions {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ---------- 참고 정보의 획수 표 ---------- */
+.table {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 6px;
+}
+.table li {
+  display: grid;
+  justify-items: center;
+  padding: 7px 2px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+}
+.table b {
+  font-size: 18px;
+}
+.exampleBox {
+  margin: 14px 0;
+}
+/* 이름 순서·계산식처럼 중간에서 줄이 갈리면 읽기 어려운 것.
+   통째로 다음 줄로 넘기고, 글자를 아주 크게 해 둔 폰처럼 한 줄에 다 못 들어갈 때만 안에서 접어요 */
+.keep {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

@@ -106,6 +106,11 @@ export default function AboutPage() {
           견줘서 같은 점과 다른 점이 사이별로 어떻게 드러나는지, 두 사람의 기질은 어떤 짝인지 풀어
           드려요. <Link href="/gunghap/mbti">MBTI 궁합 보기</Link>
         </p>
+        <p>
+          이름만 알아도 볼 수 있는 <strong>이름 궁합</strong>도 있어요. 두 이름을 한 글자씩 번갈아
+          적고 획수를 더해 내려가는 놀이인데, 점수가 나오는 과정을 한 줄씩 보여 드리고 획수 세는
+          법도 바꿔 볼 수 있어요. <Link href="/gunghap/name">이름 궁합 보기</Link>
+        </p>
 
         <h3>관상 — 사진으로 보는 인상 풀이</h3>
         <p>

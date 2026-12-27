@@ -43,6 +43,7 @@ export default function sitemap() {
   const gunghapRoutes = [
     { path: "/gunghap", priority: 0.85, changeFrequency: "weekly" },
     { path: "/gunghap/mbti", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/gunghap/name", priority: 0.8, changeFrequency: "weekly" },
   ];
 
   // 관상 코너: 닮은꼴의 얼굴 인식 엔진을 재사용하는 다섯 번째 코너.

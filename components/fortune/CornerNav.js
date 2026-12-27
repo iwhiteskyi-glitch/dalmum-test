@@ -11,6 +11,7 @@ const FORTUNE_PAGES = [
 const GUNGHAP_PAGES = [
   { key: "saju", href: "/gunghap", label: "사주 궁합" },
   { key: "mbti", href: "/gunghap/mbti", label: "MBTI 궁합" },
+  { key: "name", href: "/gunghap/name", label: "이름 궁합" },
 ];
 const SETS = {
   fortune: [FORTUNE_PAGES, "운세 코너 메뉴"],
