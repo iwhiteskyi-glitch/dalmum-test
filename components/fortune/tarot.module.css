@@ -11,6 +11,7 @@
   border-radius: calc(var(--w) * 0.064);
   background: #fdf5e4;
   box-shadow: inset 0 0 0 1px #dccfb2;
+  color: #2f2733;
   font-size: calc(var(--w) * 0.09);
   /* 카드 속 이름은 그림의 일부라서, 글자를 크게 해 둔 폰에서도 카드 크기만 따라요(이름은 카드 옆에 따로 있어요) */
   -webkit-text-size-adjust: 100%;
@@ -33,7 +34,6 @@
   justify-content: center;
   gap: 0.4em;
   height: 2.1em;
-  color: #2f2733;
   line-height: 1;
   white-space: nowrap;
 }
@@ -95,6 +95,7 @@
   font-size: 19px;
   line-height: 1.4;
   text-wrap: balance;
+  outline: none;
 }
 .guideSub {
   margin: 5px 0 0;
@@ -183,14 +184,13 @@
 /* ---------- 뒤집힌 카드와 한마디 ---------- */
 .opened {
   position: relative;
-  padding: 24px 18px 22px;
+  padding: 18px 18px 20px;
 }
 .holder {
   --w: min(236px, 62vw);
   position: relative;
   width: var(--w);
   margin: 0 auto;
-  perspective: 1200px;
 }
 .holder::before {
   content: "";
@@ -201,27 +201,70 @@
 .fly {
   position: relative;
 }
+/* 뒤집기: 뒷면이 옆으로 설 때까지 돌고, 그 순간 앞면으로 바꿔 마저 돌아요.
+   두 면을 겹쳐 놓고 뒤쪽만 숨기는 방법(backface-visibility)은 사파리 엔진에서 앞면이 뒤집힌 채 비쳐서 쓰지 않아요 */
 .flip {
   position: relative;
-  transform-style: preserve-3d;
-  transform: rotateY(180deg);
-  transition: transform 0.7s cubic-bezier(0.35, 0.1, 0.25, 1);
-}
-.faceUp {
-  transform: rotateY(0deg);
-}
-.flip > * {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  filter: drop-shadow(0 12px 20px rgba(15, 8, 40, 0.45));
 }
 .flip > .rear {
   position: absolute;
   inset: 0;
-  transform: rotateY(180deg);
+  box-shadow: 0 12px 26px rgba(15, 8, 40, 0.45);
+}
+.flip > .front {
+  box-shadow: inset 0 0 0 1px #dccfb2, 0 12px 26px rgba(15, 8, 40, 0.45);
+}
+.flip:not(.faceUp) > .front,
+.faceUp > .rear {
+  visibility: hidden;
+}
+.turning {
+  animation: turn 0.7s;
+}
+.turning > .rear {
+  animation: untilHalf 0.7s;
+}
+.turning > .front {
+  animation: fromHalf 0.7s;
+}
+@keyframes turn {
+  from {
+    transform: perspective(900px) rotateY(0deg);
+    animation-timing-function: ease-in;
+  }
+  50% {
+    transform: perspective(900px) rotateY(90deg);
+  }
+  50.01% {
+    transform: perspective(900px) rotateY(-90deg);
+    animation-timing-function: ease-out;
+  }
+  to {
+    transform: perspective(900px) rotateY(0deg);
+  }
+}
+@keyframes untilHalf {
+  from,
+  50% {
+    visibility: visible;
+  }
+  50.01%,
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes fromHalf {
+  from,
+  50% {
+    visibility: hidden;
+  }
+  50.01%,
+  to {
+    visibility: visible;
+  }
 }
 .words {
-  margin-top: 18px;
+  margin-top: 14px;
   text-align: center;
   opacity: 0;
   translate: 0 10px;
@@ -493,6 +536,14 @@
     --w: min(236px, 74cqw);
   }
 }
+/* 폰에서는 카드와 오늘의 한마디가 한 화면에 들어오게, 화면이 낮으면 카드를 조금 줄여요 */
+@supports (width: 1cqw) and (height: 1svh) {
+  @media (max-width: 639px) {
+    .holder {
+      --w: min(236px, 74cqw, max(150px, 31svh));
+    }
+  }
+}
 @media (min-width: 640px) {
   .guide {
     font-size: 22px;
@@ -532,7 +583,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .back,
-  .flip,
   .words,
   .leaving,
   .entry .mini {

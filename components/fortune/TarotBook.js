@@ -4,11 +4,15 @@ import styles from "./tarot.module.css";
 import { TarotMini } from "./TarotCard";
 import { CARDS, artSrc } from "@/lib/fortune/tarot";
 
-/** 펼친 카드가 화면 밖에 있으면 보이는 데까지만 옮겨요 */
-function reveal(e) {
-  if (!e.currentTarget.open) return;
+/**
+ * 펼친 카드의 이름과 그림이 보이게 옮겨요. 앞서 펼친 카드가 접히며 화면 위로 밀려 올라갔거나
+ * 화면보다 긴 카드는 맨 위부터, 나머지는 모자란 만큼만 움직여요.
+ * (64는 붙어 있는 맨 위 메뉴의 높이, 92는 .entry의 scroll-margin 위아래를 더한 값)
+ */
+export function reveal(entry) {
+  const { top, height } = entry.getBoundingClientRect();
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  e.currentTarget.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "nearest" });
+  entry.scrollIntoView({ behavior: still ? "auto" : "smooth", block: top < 64 || height > window.innerHeight - 92 ? "start" : "nearest" });
 }
 
 /**
@@ -19,7 +23,7 @@ export default function TarotBook() {
   return (
     <div className={styles.book}>
       {CARDS.map((c) => (
-        <details key={c.no} id={`tarot-${c.no}`} name="tarot-book" className={styles.entry} onToggle={reveal}>
+        <details key={c.no} id={`tarot-${c.no}`} name="tarot-book" className={styles.entry} onToggle={(e) => e.currentTarget.open && reveal(e.currentTarget)}>
           <summary>
             <TarotMini card={c} />
             <span className={styles.entryName}>

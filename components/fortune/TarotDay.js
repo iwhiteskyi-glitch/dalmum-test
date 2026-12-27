@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { track } from "@vercel/analytics";
 import base from "./fortune.module.css";
 import t from "./today.module.css";
 import styles from "./tarot.module.css";
+import { reveal } from "./TarotBook";
 import { TarotFront, TarotMini } from "./TarotCard";
 import { CARDS, SPREAD, artSrc, loadDraws, saveDraw, shuffled } from "@/lib/fortune/tarot";
 import { dateLabel, todayKey } from "@/lib/games/daily";
@@ -33,7 +35,7 @@ function openInBook(e, no) {
   if (!entry) return;
   e.preventDefault();
   for (let el = entry; el; el = el.parentElement) if (el.tagName === "DETAILS") el.open = true;
-  entry.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "nearest" });
+  reveal(entry);
   entry.querySelector("summary").focus({ preventScroll: true });
 }
 
@@ -48,10 +50,11 @@ export default function TarotDay() {
   const [draws, setDraws] = useState({});
   const [deck, setDeck] = useState([]);
   const [no, setNo] = useState(null);
-  const [faceUp, setFaceUp] = useState(false);
+  const [face, setFace] = useState("down"); // down(뒷면) → turning(뒤집히는 중) → up(앞면)
   const [guest, setGuest] = useState(false); // 옆 사람이 뽑는 중: 저장하지 않아요
   const stageRef = useRef(null);
   const flyRef = useRef(null);
+  const guideRef = useRef(null);
   const nameRef = useRef(null);
   const from = useRef(null); // 고른 자리(가운데 좌표·너비·기울기)와 그때 무대 높이
 
@@ -59,7 +62,7 @@ export default function TarotDay() {
     setGuest(asGuest);
     setDeck(shuffled());
     setNo(null);
-    setFaceUp(false);
+    setFace("down");
     setPhase("spread");
   }, []);
 
@@ -72,11 +75,28 @@ export default function TarotDay() {
     from.current = null;
     setGuest(false);
     setNo(saved[today]);
-    setFaceUp(true);
+    setFace("up");
     setPhase("done");
   }, [spreadOut]);
 
   useEffect(() => open(), [open]);
+
+  // 이미 뽑은 사람은 새로고침하거나 뒤로 왔을 때 짧은 준비 화면에 긴 풀이가 끼어들어요. 그때 브라우저가
+  // 자리를 맞춘다며 읽던 곳보다 한참 아래로 내려 버려서(스크롤 보정), 풀이가 그려질 때까지만 그 기능을 꺼 둬요
+  const ready = phase !== "wait";
+  useLayoutEffect(() => {
+    const page = document.documentElement.style;
+    const restore = () => page.removeProperty("overflow-anchor");
+    page.setProperty("overflow-anchor", "none");
+    if (!ready) return restore;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(restore);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      restore();
+    };
+  }, [ready]);
 
   // 켜 둔 채 자정을 넘겼으면 새날 카드를 뽑을 수 있게 다시 펼쳐요
   useEffect(() => {
@@ -113,6 +133,13 @@ export default function TarotDay() {
     track("tarot_drawn", { guest });
   }
 
+  /** 풀이 아래의 단추를 눌렀을 때: 화면을 바꾸고, 무대를 맨 위로 올리고, 바뀐 제목으로 초점을 옮겨요 */
+  function show(change) {
+    flushSync(change);
+    stageRef.current.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+    (nameRef.current ?? guideRef.current)?.focus({ preventScroll: true });
+  }
+
   // 고른 카드가 늘어놓은 자리에서 가운데로 날아와 뒤집혀요
   useLayoutEffect(() => {
     if (phase !== "fly") return;
@@ -140,10 +167,10 @@ export default function TarotDay() {
     (async () => {
       await Promise.all([picture, wait(still ? 0 : FLY_MS)]);
       if (!alive) return;
-      setFaceUp(true);
+      setFace(still ? "up" : "turning");
       await wait(still ? 0 : FLIP_MS * 0.8);
       if (!alive) return;
-      setPhase("done");
+      flushSync(() => setPhase("done")); // 풀이가 보인 다음에 초점을 줘야 화면 읽기 프로그램이 이름을 읽어요
       nameRef.current?.focus({ preventScroll: true });
     })();
     return () => {
@@ -168,7 +195,9 @@ export default function TarotDay() {
       <section ref={stageRef} className={styles.stage} aria-label="타로 카드 뽑기">
         {phase !== "done" && (
           <div className={`${styles.pickArea} ${phase === "wait" ? styles.unready : phase === "fly" ? styles.leaving : ""}`} inert={phase !== "spread"}>
-            <h2 className={styles.guide}>마음이 가는 카드를 한 장 눌러 보세요</h2>
+            <h2 ref={guideRef} tabIndex={-1} className={styles.guide}>
+              마음이 가는 카드를 한 장 눌러 보세요
+            </h2>
             <p className={styles.guideSub}>방금 섞어서 뒤집어 놓았어요. 어디에 무엇이 있는지는 아무도 몰라요.</p>
             <div className={styles.spread} role="group" aria-label={`뒤집어 놓은 카드 ${SPREAD}장`}>
               {phase !== "wait" &&
@@ -190,7 +219,7 @@ export default function TarotDay() {
           <div className={styles.opened}>
             <div className={styles.holder}>
               <div ref={flyRef} className={styles.fly}>
-                <div className={`${styles.flip} ${faceUp ? styles.faceUp : ""}`}>
+                <div className={`${styles.flip} ${face === "down" ? "" : styles.faceUp} ${face === "turning" ? styles.turning : ""}`}>
                   <span className={styles.rear} aria-hidden="true" />
                   <TarotFront card={card} />
                 </div>
@@ -260,21 +289,14 @@ export default function TarotDay() {
           )}
 
           <div className={styles.after}>
-            <p>{guest ? "옆 사람이 뽑은 카드는 저장하지 않아요." : "오늘은 이 카드 한 장이에요. 내일 새 카드를 뽑을 수 있어요."}</p>
+            <p>{guest ? "옆 사람이 뽑은 카드는 저장하지 않아요." : "오늘은 이 카드 한 장이에요. 밤 12시가 지나면 새 카드를 뽑을 수 있어요."}</p>
             <div className={styles.buttons}>
               {guest && (
-                <button type="button" className={base.ghostSm} onClick={open}>
+                <button type="button" className={base.ghostSm} onClick={() => show(open)}>
                   내 카드 보기
                 </button>
               )}
-              <button
-                type="button"
-                className={base.ghostSm}
-                onClick={() => {
-                  spreadOut(true);
-                  stageRef.current.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
-                }}
-              >
+              <button type="button" className={base.ghostSm} onClick={() => show(() => spreadOut(true))}>
                 {guest ? "한 장 더 뽑기" : "옆 사람도 한 장 뽑기"}
               </button>
             </div>
