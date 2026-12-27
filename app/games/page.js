@@ -3,7 +3,8 @@ import styles from "@/components/fortune/fortune.module.css";
 import g from "@/components/games/games.module.css";
 import GameProgress from "@/components/games/GameProgress";
 import TodayPuzzles from "@/components/games/TodayPuzzles";
-import { OmokIcon, OthelloIcon, JanggiIcon, ChessIcon, SlideIcon, SudokuIcon, SpotIcon, LinkIcon, BaseballIcon, BingoIcon, OneCardIcon, ThiefIcon, TilesIcon, DingDongIcon, DiceIcon } from "@/components/games/GameIcons";
+import { YutIcon, OmokIcon, OthelloIcon, JanggiIcon, ChessIcon, SlideIcon, SudokuIcon, SpotIcon, LinkIcon, BaseballIcon, BingoIcon, OneCardIcon, ThiefIcon, TilesIcon, DingDongIcon, DiceIcon } from "@/components/games/GameIcons";
+import YutProgress from "@/components/games/YutProgress";
 import LinkProgress from "@/components/games/LinkProgress";
 import BaseballProgress from "@/components/games/BaseballProgress";
 import BingoProgress from "@/components/games/BingoProgress";
@@ -20,9 +21,9 @@ import { MoreInfo, Fold } from "@/components/fortune/MoreInfo";
 import { fortuneMetadata } from "@/lib/fortune/seo";
 
 export const metadata = fortuneMetadata({
-  title: "미니게임 | 오목·장기·체스·스도쿠·숫자 야구, 설치 없이 바로 한 판",
+  title: "미니게임 | 윷놀이·오목·장기·체스·스도쿠, 설치 없이 바로 한 판",
   description:
-    "설치 없이 바로 하는 미니게임. 10단계로 점점 강해지는 컴퓨터와 오목·돌 뒤집기·장기·체스를 두고, 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드 퍼즐·숫자 야구와 매일 바뀌는 묘수풀이도 풀어 보세요.",
+    "설치 없이 바로 하는 미니게임. 10단계로 점점 강해지는 컴퓨터와 윷놀이·오목·돌 뒤집기·장기·체스를 두고, 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드 퍼즐·숫자 야구와 매일 바뀌는 묘수풀이도 풀어 보세요.",
   path: "/games",
   image: "games",
 });
@@ -40,12 +41,27 @@ export default function GamesPage() {
         </div>
         <h1 className={styles.heroTitle}>컴퓨터를 이겨 볼까?</h1>
         <p className={styles.lead}>
-          오목·돌 뒤집기·장기·체스, 단계마다 조금씩 강해지는 컴퓨터와 한 판. 혼자 푸는 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드
+          윷놀이·오목·돌 뒤집기·장기·체스, 단계마다 조금씩 강해지는 컴퓨터와 한 판. 혼자 푸는 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드
           퍼즐과 숫자 야구, 컴퓨터와 하는 빙고·원카드·도둑잡기·숫자 타일·띵동 다섯, 주사위로 족보를 만드는 족보 주사위도 있어요. 설치나 회원가입 없이 바로 시작해 보세요.
         </p>
       </section>
 
       <ul className={g.gameList}>
+        <li>
+          <Link href="/games/yut" className={g.gameItem}>
+            <span className={g.gameIcon} style={{ background: "#e6e7f8" }}>
+              {YutIcon}
+            </span>
+            <div>
+              <h2>윷놀이</h2>
+              <p>컴퓨터와 겨루거나, 휴대폰 하나로 가족끼리 해요</p>
+              <YutProgress className={g.gameProg} />
+            </div>
+            <span className={g.gameGo} aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        </li>
         <li>
           <Link href="/games/omok" className={g.gameItem}>
             <span className={g.gameIcon} style={{ background: "#f6ead3" }}>
@@ -284,7 +300,7 @@ export default function GamesPage() {
       <MoreInfo title="미니게임이 궁금하다면" lead="어떻게 즐기는지, 기록은 어떻게 남는지 모아 뒀어요.">
         <Fold title="어떻게 즐기나요?" hint="10단계 도전 · 2회차 · ★ · 무한 연승">
           <p className={styles.sectionText}>
-            게임마다 10명의 컴퓨터 상대가 있어요. 1단계 상대는 실수가 많아서 처음 해 보는 사람도 금방
+            오목·돌 뒤집기·장기·체스에는 10명의 컴퓨터 상대가 있어요. 1단계 상대는 실수가 많아서 처음 해 보는 사람도 금방
             이길 수 있고, 단계가 오를수록 수를 더 멀리 내다봐요. 앞 단계를 이겨야 다음 단계가 열리고, 10단계를
             모두 깨면 더 어려운 2회차 도전이 열려요.
           </p>
@@ -292,6 +308,10 @@ export default function GamesPage() {
             막히면 한 판에 세 번까지 무르기를 쓸 수 있어요. 무르기 없이 이긴 단계에는 ★이 붙으니, 다 깬 뒤에는
             ★ 모으기에 도전해 보세요. 두 도전을 모두 깨면 &lsquo;전설&rsquo;이 되고, 가장 센 10단계 상대와
             무르기 없이 연달아 두는 무한 연승이 열려요.
+          </p>
+          <p className={styles.sectionText}>
+            윷놀이도 10단계예요. 운이 섞인 놀이라 무르기와 2회차는 없고, 컴퓨터 말이 하나도 도착하기 전에
+            이기면 ★을 받아요. 10단계를 이기면 바로 무한 연승이 열려요.
           </p>
         </Fold>
         <Fold title="오늘의 문제는 무엇인가요?" hint="매일 바뀌는 묘수풀이">
@@ -302,7 +322,7 @@ export default function GamesPage() {
         </Fold>
         <Fold title="기록은 어디에 저장되나요?" hint="이 브라우저에만, 서버 저장 없음">
           <p className={styles.sectionText}>
-            깬 단계와 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드 퍼즐·숫자 야구·빙고·원카드·도둑잡기·숫자 타일·띵동 다섯·족보 주사위 기록은 지금 쓰는 브라우저에만 저장되고 서버로 보내지 않아요. 회원가입이 필요 없는 대신, 다른
+            깬 단계와 윷놀이·스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드 퍼즐·숫자 야구·빙고·원카드·도둑잡기·숫자 타일·띵동 다섯·족보 주사위 기록은 지금 쓰는 브라우저에만 저장되고 서버로 보내지 않아요. 회원가입이 필요 없는 대신, 다른
             기기나 브라우저에서는 1단계부터 다시 시작해요. 브라우저의 방문 기록(사이트 데이터)을 지우면 기록도
             함께 지워져요.
           </p>

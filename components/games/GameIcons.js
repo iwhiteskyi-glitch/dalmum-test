@@ -16,6 +16,20 @@ export const OmokIcon = (
   </svg>
 );
 
+export const YutIcon = (
+  <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
+    <rect x="1" y="1" width="38" height="38" rx="7" fill="#1c2266" />
+    <g strokeWidth="1.6">
+      <rect x="5" y="8" width="6" height="24" rx="2.6" fill="#f0415f" stroke="#5c0c20" transform="rotate(-9 8 20)" />
+      <rect x="13" y="8" width="6" height="24" rx="2.6" fill="#ffeac2" stroke="#8f5b27" transform="rotate(4 16 20)" />
+      <rect x="21" y="8" width="6" height="24" rx="2.6" fill="#7a4522" stroke="#2f1707" transform="rotate(-4 24 20)" />
+      <rect x="29" y="8" width="6" height="24" rx="2.6" fill="#ffeac2" stroke="#8f5b27" transform="rotate(8 32 20)" />
+    </g>
+    <path d="M22.3 14l3.4 3M25.7 14l-3.4 3M22.3 23l3.4 3M25.7 23l-3.4 3" stroke="#ffe3b0" strokeWidth="1.1" strokeLinecap="round" transform="rotate(-4 24 20)" />
+    <circle cx="7.6" cy="20" r="1.7" fill="#fff" />
+  </svg>
+);
+
 export const OthelloIcon = (
   <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
     <rect x="1" y="1" width="38" height="38" rx="7" fill="#2f7a4a" />
