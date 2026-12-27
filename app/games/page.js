@@ -3,9 +3,10 @@ import styles from "@/components/fortune/fortune.module.css";
 import g from "@/components/games/games.module.css";
 import GameProgress from "@/components/games/GameProgress";
 import TodayPuzzles from "@/components/games/TodayPuzzles";
-import { YutIcon, OmokIcon, OthelloIcon, JanggiIcon, ChessIcon, SlideIcon, SudokuIcon, SpotIcon, LinkIcon, BaseballIcon, BingoIcon, OneCardIcon, ThiefIcon, TilesIcon, DingDongIcon, DiceIcon } from "@/components/games/GameIcons";
+import { YutIcon, OmokIcon, OthelloIcon, JanggiIcon, ChessIcon, SlideIcon, SudokuIcon, SpotIcon, LinkIcon, StackIcon, BaseballIcon, BingoIcon, OneCardIcon, ThiefIcon, TilesIcon, DingDongIcon, DiceIcon } from "@/components/games/GameIcons";
 import YutProgress from "@/components/games/YutProgress";
 import LinkProgress from "@/components/games/LinkProgress";
+import StackProgress from "@/components/games/StackProgress";
 import BaseballProgress from "@/components/games/BaseballProgress";
 import BingoProgress from "@/components/games/BingoProgress";
 import OneCardProgress from "@/components/games/OneCardProgress";
@@ -23,7 +24,7 @@ import { fortuneMetadata } from "@/lib/fortune/seo";
 export const metadata = fortuneMetadata({
   title: "미니게임 | 윷놀이·오목·장기·체스·스도쿠, 설치 없이 바로 한 판",
   description:
-    "설치 없이 바로 하는 미니게임. 10단계로 점점 강해지는 컴퓨터와 윷놀이·오목·돌 뒤집기·장기·체스를 두고, 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드 퍼즐·숫자 야구와 매일 바뀌는 묘수풀이도 풀어 보세요.",
+    "설치 없이 바로 하는 미니게임. 10단계로 점점 강해지는 컴퓨터와 윷놀이·오목·돌 뒤집기·장기·체스를 두고, 스도쿠·틀린 그림 찾기·짝꿍 잇기·층층 짝꿍·슬라이드 퍼즐·숫자 야구와 매일 바뀌는 묘수풀이도 풀어 보세요.",
   path: "/games",
   image: "games",
 });
@@ -41,7 +42,7 @@ export default function GamesPage() {
         </div>
         <h1 className={styles.heroTitle}>컴퓨터를 이겨 볼까?</h1>
         <p className={styles.lead}>
-          윷놀이·오목·돌 뒤집기·장기·체스, 단계마다 조금씩 강해지는 컴퓨터와 한 판. 혼자 푸는 스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드
+          윷놀이·오목·돌 뒤집기·장기·체스, 단계마다 조금씩 강해지는 컴퓨터와 한 판. 혼자 푸는 스도쿠·틀린 그림 찾기·짝꿍 잇기·층층 짝꿍·슬라이드
           퍼즐과 숫자 야구, 컴퓨터와 하는 빙고·원카드·도둑잡기·숫자 타일·띵동 다섯, 주사위로 족보를 만드는 족보 주사위도 있어요. 설치나 회원가입 없이 바로 시작해 보세요.
         </p>
       </section>
@@ -161,6 +162,21 @@ export default function GamesPage() {
               <h2>짝꿍 잇기</h2>
               <p>같은 그림 두 개를 두 번까지 꺾인 선으로 이어요</p>
               <LinkProgress className={g.gameProg} />
+            </div>
+            <span className={g.gameGo} aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        </li>
+        <li>
+          <Link href="/games/stack" className={g.gameItem}>
+            <span className={g.gameIcon} style={{ background: "#e4f1e8" }}>
+              {StackIcon}
+            </span>
+            <div>
+              <h2>층층 짝꿍</h2>
+              <p>쌓인 타일에서 위와 옆이 열린 같은 그림을 골라 없애요</p>
+              <StackProgress className={g.gameProg} />
             </div>
             <span className={g.gameGo} aria-hidden="true">
               ›
@@ -322,7 +338,7 @@ export default function GamesPage() {
         </Fold>
         <Fold title="기록은 어디에 저장되나요?" hint="이 브라우저에만, 서버 저장 없음">
           <p className={styles.sectionText}>
-            깬 단계와 윷놀이·스도쿠·틀린 그림 찾기·짝꿍 잇기·슬라이드 퍼즐·숫자 야구·빙고·원카드·도둑잡기·숫자 타일·띵동 다섯·족보 주사위 기록은 지금 쓰는 브라우저에만 저장되고 서버로 보내지 않아요. 회원가입이 필요 없는 대신, 다른
+            깬 단계와 윷놀이·스도쿠·틀린 그림 찾기·짝꿍 잇기·층층 짝꿍·슬라이드 퍼즐·숫자 야구·빙고·원카드·도둑잡기·숫자 타일·띵동 다섯·족보 주사위 기록은 지금 쓰는 브라우저에만 저장되고 서버로 보내지 않아요. 회원가입이 필요 없는 대신, 다른
             기기나 브라우저에서는 1단계부터 다시 시작해요. 브라우저의 방문 기록(사이트 데이터)을 지우면 기록도
             함께 지워져요.
           </p>

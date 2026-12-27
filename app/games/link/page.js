@@ -92,7 +92,7 @@ export default function LinkPage() {
         <span>
           <small>다른 게임도 있어요</small>
           <strong>미니게임 목록 보기</strong>
-          <span>스도쿠·틀린 그림 찾기·슬라이드 퍼즐·오목·장기·체스에도 도전해 보세요</span>
+          <span>층층 짝꿍·스도쿠·틀린 그림 찾기·오목·장기·체스에도 도전해 보세요</span>
         </span>
         <span className={styles.crossArrow} aria-hidden="true">
           →

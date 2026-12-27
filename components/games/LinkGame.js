@@ -2,7 +2,10 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./games.module.css";
-import { EMPTY, endlessSpec, findPair, LEVELS, makeBoard, TILE_PICTURES, tilesLeft } from "@/lib/games/link/link";
+import useScrollHold from "./useScrollHold";
+import { EMPTY, endlessSpec, findPair, LEVELS, makeBoard, tilesLeft } from "@/lib/games/link/link";
+import { PICTURE_NAMES, tileUrl } from "@/lib/games/link/pictures";
+import { screenHeight } from "@/lib/games/screen";
 import { breakWithPower, linkPair, newPlay, shufflePlay, takeHint } from "@/lib/games/link/play";
 import {
   addEndlessStreak,
@@ -44,13 +47,6 @@ const SHUFFLE_MOVE_MS = 650;
 const FLASH_MS = 380;
 /** 남은 시간이 이보다 적으면 빨갛게 */
 const LOW_MS = 20000;
-
-const PICTURE_NAMES = [
-  "도넛", "아이스크림", "샌드위치", "국수", "바나나", "딸기", "커피", "쿠키", "비행기", "구름", "무지개", "해",
-  "풍선", "별", "여행 가방", "여권", "카메라", "선글라스", "베개", "배낭", "헤드폰", "티켓", "창문", "안대",
-  "지구본", "나침반", "야자수", "등대", "텐트", "산", "모래성", "돛단배", "프레첼", "주스", "컵케이크", "탄산음료",
-];
-const tileUrl = (picture) => `/games/link/${TILE_PICTURES[picture]}.webp`;
 
 const SLIDES = {
   none: "미끄러짐 없음",
@@ -118,6 +114,7 @@ const Board = memo(function Board({ board, ids, cell, selected, hint, shake, fla
 export default function LinkGame() {
   const topRef = useRef(null);
   const wrapRef = useRef(null);
+  const bottomRef = useRef(null);
   const resultRef = useRef(null);
   const roundRef = useRef(0);
   const keys = useRef(0);
@@ -132,7 +129,8 @@ export default function LinkGame() {
   const [pausedAt, setPausedAt] = useState(null);
   const [shuffle, setShuffle] = useState(null);
   const [now, setNow] = useState(0);
-  const [cell, setCell] = useState(0);
+  const [fitted, setFitted] = useState(null);
+  const [fits, setFits] = useState(false);
   const combo = useRef({ count: 0, at: 0 });
   const powerUntil = useRef(0);
   const shuffleRandom = useRef(Math.random);
@@ -183,19 +181,35 @@ export default function LinkGame() {
   };
 
   /* ---------- 판 크기: 화면 폭과 높이에 맞춰요 ---------- */
+  const round = run?.round;
   const cols = run?.play.board.cols;
   const rows = run?.play.board.rows;
+  // 이 판에 맞춰 잰 칸만 써요(재기 전에는 0). 앞 판의 큰 칸으로 그리면 판이 옆으로 삐져나와서, 폰이 화면 높이를 실제보다 크게 알려 줘요
+  const cell = fitted && fitted.cols === cols && fitted.rows === rows ? fitted.cell : 0;
   useLayoutEffect(() => {
     if (!cols) return;
     const fit = () => {
       const width = wrapRef.current?.clientWidth || 320;
-      const height = window.innerHeight - 260;
-      setCell(Math.max(26, Math.min(56, Math.floor(width / (cols + 1)), Math.floor(height / (rows + 1)))));
+      const height = screenHeight() - 260;
+      setFitted({ cols, rows, cell: Math.max(26, Math.min(56, Math.floor(width / (cols + 1)), Math.floor(height / (rows + 1)))) });
     };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [cols, rows]);
+
+  // 작은 폰에서는 큰 판을 하면 힌트 단추가 화면 아래로 밀려나요. 그때는 스크롤을 막지 않으려고 다 들어오는지 봐요
+  // (판을 시작하면 제목 줄이 위에서 80px 자리로 와요. 단추 끝이 조금 잘리는 정도는 괜찮아요)
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (!cell || !bottomRef.current) return;
+      const height = bottomRef.current.getBoundingClientRect().bottom - topRef.current.getBoundingClientRect().top;
+      setFits(80 + height <= screenHeight() + 12);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [cell, rows, round]);
 
   /* ---------- 시계 ---------- */
   const limitMs = run?.seconds ? run.seconds * 1000 : 0;
@@ -229,22 +243,9 @@ export default function LinkGame() {
   /* ---------- 하는 동안 화면이 밀리지 않게 ---------- */
   // 판은 한 화면에 들어오게 크기를 맞춰 두었어요. 그래서 판을 푸는 동안(멈춤·끝 제외)은 화면 스크롤을 막아,
   // 타일을 누르다 손가락이 미끄러져도 화면이 움직이지 않게 해요. 끝나면 결과와 다음 버튼 쪽으로 내려가요.
-  // (가로로 눕힌 폰처럼 화면이 낮으면 판이 한 화면에 안 들어와서 막지 않아요)
-  const solving = Boolean(run) && !run.done && pausedAt === null && typeof window !== "undefined" && window.innerHeight >= 520;
-  useEffect(() => {
-    if (!solving) return;
-    const root = document.documentElement;
-    const before = { overflow: root.style.overflow, overscroll: root.style.overscrollBehavior };
-    root.style.overflow = "hidden";
-    root.style.overscrollBehavior = "none";
-    const stop = (e) => e.cancelable && e.preventDefault(); // 아이폰 사파리는 overflow만으로는 안 막혀요
-    document.addEventListener("touchmove", stop, { passive: false });
-    return () => {
-      root.style.overflow = before.overflow;
-      root.style.overscrollBehavior = before.overscroll;
-      document.removeEventListener("touchmove", stop);
-    };
-  }, [solving]);
+  // (작은 폰의 큰 판이나 가로로 눕힌 폰처럼 판과 힌트 단추가 한 화면에 안 들어오면 막지 않아요)
+  const solving = Boolean(run) && !run.done && pausedAt === null && fits;
+  useScrollHold(solving, topRef);
   const finished = Boolean(run?.done);
   useEffect(() => {
     if (!finished) return;
@@ -392,7 +393,7 @@ export default function LinkGame() {
   const onPress = useCallback((index) => pressRef.current(index), []);
 
   const pressHint = () => {
-    if (locked) return;
+    if (locked || hint) return; // 보여 준 힌트를 쓰기 전에 또 누르면 같은 짝에 힌트만 줄어요
     const r = takeHint(run.play);
     if (!r) return;
     setHint(r.pair);
@@ -401,7 +402,8 @@ export default function LinkGame() {
   };
 
   const leave = () => {
-    if (run && !run.done && elapsed > 20000) {
+    // 막 시작한 판은 묻지 않고 나가요. 이어 온 무한 도전은 바로 나가도 연속이 끊기니 꼭 물어봐요
+    if (run && !run.done && (elapsed > 20000 || (run.stage === ENDLESS && run.streak > 0))) {
       const msg =
         run.stage === ENDLESS && run.streak > 0
           ? `지금 그만두면 연속 ${run.streak}판에서 끝나요. 판을 깬 뒤에 나가면 다음에 이어서 할 수 있어요. 나갈까요?`
@@ -647,7 +649,7 @@ export default function LinkGame() {
                 다음 단계
               </button>
             ) : (
-              <button type="button" className={styles.primary} onClick={() => start(ENDLESS)}>
+              <button type="button" className={styles.primary} onClick={() => start(ENDLESS, record.endlessSaved)}>
                 👑 무한 도전
               </button>
             )}
@@ -659,9 +661,9 @@ export default function LinkGame() {
           </div>
         </div>
       ) : (
-        <div className={styles.spBottom}>
+        <div className={styles.spBottom} ref={bottomRef}>
           <span className={styles.lkSlide}>{slideName}</span>
-          <button type="button" className={styles.sdTool} onClick={pressHint} disabled={locked || play.hintsLeft <= 0}>
+          <button type="button" className={styles.sdTool} onClick={pressHint} disabled={locked || Boolean(hint) || play.hintsLeft <= 0}>
             {play.hintsLeft > 0 ? `💡 힌트 ${play.hintsLeft}` : "💡 힌트 없음"}
           </button>
         </div>

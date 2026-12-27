@@ -101,6 +101,27 @@ export const LinkIcon = (
   </svg>
 );
 
+export const StackIcon = (
+  <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
+    <rect x="1" y="1" width="38" height="38" rx="7" fill="#dcebd6" stroke="#3d8b37" strokeWidth="2" />
+    {[
+      [6, 7],
+      [19, 7],
+      [6, 20],
+      [19, 20],
+      [11.5, 12.5],
+    ].map(([x, y]) => (
+      <g key={`${x}-${y}`}>
+        <rect x={x + 2} y={y + 2} width="12.5" height="12.5" rx="2.8" fill="#b08f5e" />
+        <rect x={x} y={y} width="12.5" height="12.5" rx="2.8" fill="#fffaf0" stroke="#d9c39a" strokeWidth="0.9" />
+      </g>
+    ))}
+    <circle cx="17.75" cy="18.75" r="3.6" fill="none" stroke="#f06292" strokeWidth="2.6" />
+    <circle cx="9.6" cy="10.4" r="1.7" fill="#ffb300" />
+    <circle cx="28.2" cy="29.6" r="1.7" fill="#42a5f5" />
+  </svg>
+);
+
 export const BaseballIcon = (
   <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
     <rect x="1" y="1" width="38" height="38" rx="7" fill="#1d2a3a" />
