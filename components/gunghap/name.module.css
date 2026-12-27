@@ -42,6 +42,14 @@
 .field input[aria-invalid] {
   border-color: var(--el1);
 }
+@media (max-width: 380px) {
+  .fields {
+    gap: 5px;
+  }
+  .field input {
+    padding: 0 3px;
+  }
+}
 .times {
   height: 56px;
   display: grid;
@@ -65,7 +73,9 @@
   margin: 0 auto;
   padding: 26px 12px 14px;
   border-radius: 6px 6px 14px 14px;
-  background: radial-gradient(circle at 50% 11px, var(--hole, #4a1f0c) 3.5px, transparent 4px) 50% 0 / 22px 22px repeat-x,
+  /* space: 종이 폭이 얼마든 구멍이 끝에서 반쪽으로 잘리지 않게 간격을 맞춰요 */
+  background: radial-gradient(circle at 50% 11px, var(--hole, #4a1f0c) 3.5px, transparent 4px) 0 0 / 22px 22px space
+      no-repeat,
     #fffdf6;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
@@ -85,6 +95,7 @@
 .row > span {
   flex: none;
   width: min(44px, calc(100% / var(--n)));
+  min-width: 0;
   display: grid;
   place-items: center;
   font-family: var(--font-gaegu), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -172,6 +183,7 @@
 /* ---------- 점수와 풀이 ---------- */
 .panel.panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   padding-top: 20px;
 }
@@ -184,12 +196,19 @@
   color: var(--f-text-soft);
 }
 .example {
-  white-space: nowrap;
+  display: block;
+  margin-top: 4px;
   font-weight: 800;
   color: #fff;
 }
+.pair {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--f-text-soft);
+}
 .score {
-  margin: 0;
+  margin: 0 0 6px;
   font-size: 20px;
   font-weight: 800;
   line-height: 1.1;
@@ -202,6 +221,12 @@
 .panel a {
   color: inherit;
   text-underline-offset: 3px;
+}
+/* 갈색 판 위에서는 보통 초점 테두리가 흐려서 흰색으로 */
+.panel a:focus-visible,
+.panel button:focus-visible {
+  outline: 2.5px solid #fff;
+  outline-offset: 3px;
 }
 .note {
   margin: 10px 2px 0;
@@ -220,6 +245,9 @@
   .orders {
     grid-column: 1 / -1;
     text-align: center;
+  }
+  .note {
+    text-wrap: balance;
   }
 }
 
@@ -359,7 +387,24 @@
   color: var(--muted-ink);
 }
 .jamo {
-  letter-spacing: 0.08em;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jamo li {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+}
+.jamo span {
+  font-size: 12.5px;
+  color: var(--muted-ink);
 }
 
 /* ---------- 이번에 본 이름 ---------- */
@@ -432,4 +477,11 @@
 }
 .exampleBox {
   margin: 14px 0;
+}
+/* 이름 순서·계산식처럼 중간에서 줄이 갈리면 읽기 어려운 것.
+   통째로 다음 줄로 넘기고, 글자를 아주 크게 해 둔 폰처럼 한 줄에 다 못 들어갈 때만 안에서 접어요 */
+.keep {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }

@@ -20,7 +20,11 @@ import {
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const TEXTS = JSON.parse(read("lib/name/nameTexts.json"));
-const PAGE = read("app/gunghap/name/page.js").replace(/\s+/g, " ");
+// 줄바꿈용 표시(span·{" "}·&nbsp;)를 걷어 내고 글만 남겨요
+const PAGE = read("app/gunghap/name/page.js")
+  .replace(/<span className=\{n\.keep\}>|<\/span>|\{" "\}/g, " ")
+  .replace(/&nbsp;/g, " ")
+  .replace(/\s+/g, " ");
 
 let fails = 0;
 let checks = 0;
@@ -95,7 +99,8 @@ for (const jamo of Object.keys(METHODS.line)) ok(METHODS.pen[jamo] <= METHODS.li
   for (const t of [
     "홍·성·길·춘·동·향이에요", "ㅎ 3획, ㅗ 2획, ㅇ 1획을 더해 6획", "6과 5를 더하면 11이라 1만", "마지막 줄에 2와 6이 남아서",
     "획수가 6, 5, 8, 8, 6, 7이에요", "6×1 + 5×4 + 8×6 + 8×4 + 6×1 = 112라서 2", "5×1 + 8×4 + 8×6 + 6×4 + 7×1 = 116이라서 6",
-    "차례로 1, 4, 6, 4, 1을", "심·홍·청·길·동이 돼요", "ㅡ와 ㅣ는 1획, ㅏ·ㅓ·ㅗ·ㅜ는 2획, ㅑ·ㅕ·ㅛ·ㅠ는 3획", "ㅘ = ㅗ 2획 + ㅏ 2획",
+    "차례로 1, 4, 6, 4, 1을", "심·홍·청·길·동이 돼요", "ㅡ와 ㅣ는 1획, ㅏ·ㅓ·ㅗ·ㅜ는 2획, ㅑ·ㅕ·ㅛ·ㅠ는 3획", "ㅘ는 ㅗ 2획 + ㅏ 2획이라 4획이에요",
+    "0점부터 99점까지 고르게 나오는",
   ])
     ok(PAGE.includes(t), `화면 글에 없음: ${t}`);
   eq(nameReading("심청", "홍길동").letters.map((l) => l.letter).join("·"), "심·홍·청·길·동", "길이가 다른 이름");
@@ -147,9 +152,9 @@ for (const jamo of Object.keys(METHODS.line)) ok(METHODS.pen[jamo] <= METHODS.li
 }
 
 // 8) 닮은 곳
-eq(compareNames("홍길동", "성춘향"), { initials: ["ㅎㄱㄷ", "ㅅㅊㅎ"], letters: [], consonants: ["ㅎ", "ㅇ"], vowels: [] }, "닮은 곳 홍길동×성춘향");
+eq(compareNames("홍길동", "성춘향"), { letters: [], consonants: ["ㅎ", "ㅇ"], vowels: [] }, "닮은 곳 홍길동×성춘향");
 eq(compareNames("김민지", "박민지").letters, ["민", "지"], "함께 든 글자");
-eq(compareNames("이이", "구구"), { initials: ["ㅇㅇ", "ㄱㄱ"], letters: [], consonants: [], vowels: [] }, "겹치지 않는 이름");
+eq(compareNames("이이", "구구"), { letters: [], consonants: [], vowels: [] }, "겹치지 않는 이름");
 
 // 9) 결과 문장: 빠짐·겹침·길이, 연결된 페이지가 있는지
 {

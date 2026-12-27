@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import styles from "@/components/fortune/fortune.module.css";
@@ -12,6 +12,7 @@ import TEXTS from "@/lib/name/nameTexts.json";
 import { cleanName, compareNames, letterStrokes, nameProblem, nameReading, nameStrokes } from "@/lib/name/gunghap";
 import { shareResult } from "@/lib/fortune/shareResult";
 import { SITE } from "@/lib/site";
+import { gwaWa } from "@/lib/korean";
 import { keepResult, restoreOnBack } from "@/lib/backRestore";
 
 const ORDERS = [
@@ -22,6 +23,15 @@ const METHODS = [
   ["line", "꺾인 선도 따로", "ㄱ 2획 · ㅁ 4획"],
   ["pen", "이어 쓰면 한 획", "ㄱ 1획 · ㅁ 3획"],
 ];
+const METHOD_NOTE = {
+  line: "꺾인 선도 따로 세서 ㄱ은 2획이에요.",
+  pen: "손을 떼지 않고 이어 쓴 선은 한 획으로 세서 ㄱ은 1획이에요.",
+};
+/** 자음의 이름. 낱자만 늘어놓으면 줄임말처럼 읽힐 수 있어서 이름을 함께 적어요 */
+const JAMO_NAMES = {
+  ㄱ: "기역", ㄲ: "쌍기역", ㄴ: "니은", ㄷ: "디귿", ㄸ: "쌍디귿", ㄹ: "리을", ㅁ: "미음", ㅂ: "비읍", ㅃ: "쌍비읍", ㅅ: "시옷",
+  ㅆ: "쌍시옷", ㅇ: "이응", ㅈ: "지읒", ㅉ: "쌍지읒", ㅊ: "치읓", ㅋ: "키읔", ㅌ: "티읕", ㅍ: "피읖", ㅎ: "히읗",
+};
 
 const textOf = (score) => (score === 99 ? TEXTS.top : score === 0 ? TEXTS.bottom : TEXTS.tens[Math.floor(score / 10)]);
 const samePair = (a, b) => a.me === b.me && a.partner === b.partner;
@@ -62,16 +72,25 @@ export default function NameView() {
     showResult();
   }
 
-  function showResult() {
-    requestAnimationFrame(() =>
-      document.getElementById("name-result")?.scrollIntoView({ behavior: "smooth", block: "start" })
-    );
+  function scrollTo(id) {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  }
+  const showResult = () => requestAnimationFrame(() => scrollTo("name-result"));
+
+  /** '이번에 본 이름'에서 고르면 위 이름 칸도 그 이름으로 바꿔요 */
+  function pickSeen(pair) {
+    setMe(pair.me);
+    setPartner(pair.partner);
+    setProblem(null);
+    change({ ...view, ...pair, first: "me" }, { write: true });
+    showResult();
   }
 
   function tryAnother() {
     setPartner("");
     setProblem(null);
-    document.getElementById("name-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollTo("name-form");
     inputs["상대 이름"].current?.focus({ preventScroll: true });
   }
 
@@ -93,6 +112,13 @@ export default function NameView() {
         autoCorrect="off"
         spellCheck={false}
         enterKeyHint={enter}
+        style={{ fontSize: value.length > 5 ? 16 : value.length > 4 ? 18 : undefined }}
+        onKeyDown={(e) => {
+          // 내 이름만 적고 엔터(폰의 '다음')를 누르면 상대 이름 칸으로 넘어가요. 한글을 조합하는 중의 엔터는 건드리지 않아요
+          if (who !== "내 이름" || e.key !== "Enter" || e.nativeEvent.isComposing || !cleanName(me) || cleanName(partner)) return;
+          e.preventDefault();
+          inputs["상대 이름"].current?.focus();
+        }}
       />
     </label>
   );
@@ -120,11 +146,15 @@ export default function NameView() {
         </p>
       </form>
 
-      <div id="name-result" className={styles.result} aria-live="polite">
+      {/* 화면 낭독기에는 긴 결과 대신 점수 한 줄만 알려요 */}
+      <p className={g.srOnly} role="status">
+        {view && `${view.me}${gwaWa(view.me)} ${view.partner}의 이름 궁합은 ${nameReading(view.me, view.partner, view).score}점이에요.`}
+      </p>
+      <div id="name-result" className={styles.result}>
         {view && (
           <div className={t.zone}>
             <p className={t.zoneLabel}>우리 이름 궁합 결과</p>
-            <NameResult view={view} writing={writing} onChange={change} onAnother={tryAnother} onShow={showResult} />
+            <NameResult view={view} writing={writing} onChange={change} onAnother={tryAnother} onPick={pickSeen} />
           </div>
         )}
       </div>
@@ -132,9 +162,11 @@ export default function NameView() {
   );
 }
 
-function NameResult({ view, writing, onChange, onAnother, onShow }) {
+function NameResult({ view, writing, onChange, onAnother, onPick }) {
   const { me, partner, first, method, seen } = view;
   const [hint, setHint] = useState("");
+  // 이름·순서·세는 법을 바꾸면 '복사했어요'를 지워요. 남아 있으면 지금 결과를 복사한 줄 알거든요
+  useEffect(() => setHint(""), [view]);
   const scoreOf = (order, how = method, pair = view) => nameReading(pair.me, pair.partner, { first: order, method: how }).score;
   const r = nameReading(me, partner, { first, method });
   const { title, text } = textOf(r.score);
@@ -147,13 +179,14 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
   const waiting = writing.first ? { className: n.later, style: { "--after": `${writeTime(r.rows)}ms` } } : {};
 
   async function share() {
-    const head = `${names[0]} × ${names[1]} 이름 궁합 ${r.score}점\n"${title}"`;
+    const head = `${names.join(" × ")} 이름 궁합 ${r.score}점\n"${title}"`;
+    const how = method === "pen" ? "\n획수는 이어 쓴 선을 한 획으로 셌어요(ㄱ 1획)" : "";
     setHint("");
     try {
       const res = await shareResult({
         title: "재미로봄 이름 궁합",
         shortText: head,
-        fullText: `${head}\n\n이름 순서를 바꾸면 ${swapped}점\n\n— 재미로봄 이름 궁합`,
+        fullText: `${head}\n\n이름 순서를 바꾸면 ${swapped}점${how}\n\n— 재미로봄 이름 궁합`,
         url: `${SITE.url}/gunghap/name`,
       });
       track("name_shared", { mode: res.mode });
@@ -169,10 +202,13 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
         <div>
           <NamePaper key={writing.run} letters={r.letters} rows={r.rows} animate={writing.run > 0} />
           <p className={n.how}>
-            이웃한 두 수를 더해 끝자리만 아랫줄에 적어요. <Example letters={r.letters} rows={r.rows} />
+            이름 아래 숫자는 글자마다 센 획수예요. 이웃한 두 수를 더해 끝자리만 아랫줄에 적고, 마지막에 남은 두 자리가
+            점수예요.
+            <Example letters={r.letters} rows={r.rows} />
           </p>
         </div>
         <div {...waiting}>
+          <p className={n.pair}>{names.join(" × ")}</p>
           <p className={n.score}>
             <b>{r.score}</b>점
           </p>
@@ -181,7 +217,7 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
           </h2>
           <p className={t.overall}>{text}</p>
           <p className={t.rel}>
-            <span className={t.relHead}>끝자리 {r.ones} · 둘이 해 보면 좋은 것</span>
+            <span className={t.relHead}>점수 끝자리 {r.ones} · 둘이 해 보면 좋은&nbsp;것</span>
             <b>{suggestion.href ? <Link href={suggestion.href}>{suggestion.todo}</Link> : suggestion.todo}</b>
           </p>
         </div>
@@ -193,7 +229,9 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
             onPick={(key) => onChange({ ...view, first: key }, { write: true })}
           />
           <p className={n.note}>
-            <OrderNote me={me} partner={partner} a={scoreOf("me")} b={scoreOf("partner")} />
+            {r.score === swapped
+              ? "이름 순서를 바꿔도 점수가 똑같이 나왔어요."
+              : "이름 순서가 바뀌면 이웃하는 글자가 달라져서 점수도 달라져요. 정해진 순서는 없으니 마음에 드는 쪽으로 보세요."}
           </p>
         </div>
       </section>
@@ -202,7 +240,7 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
         <h2 id="name-strokes-title" className={t.cardTitle}>
           획수는 이렇게 셌어요
         </h2>
-        <p className={t.cardLead}>글자를 자음과 모음으로 나눠 저마다 몇 획인지 세고 더했어요.</p>
+        <p className={t.cardLead}>글자를 자음과 모음으로 나눠 저마다 몇 획인지 세고 더했어요. {METHOD_NOTE[method]}</p>
         <div className={n.people}>
           {[
             ["나", me, n.mine],
@@ -236,7 +274,7 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
           onPick={(key) => onChange({ ...view, method: key })}
         />
         <p className={g.small}>
-          획수는 사람마다 세는 법이 달라요. 어릴 때 세던 쪽을 고르면 위 공책도 그 방법으로 다시 계산해요.
+          획수는 사람마다 세는 법이 달라요. 평소에 세던 쪽을 고르면 위 공책도 그 방법으로 다시 계산해요.
         </p>
       </section>
 
@@ -245,12 +283,6 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
           두 이름에서 닮은 곳
         </h2>
         <dl className={n.facts}>
-          <div>
-            <dt>첫소리만 모으면</dt>
-            <dd>
-              <b className={n.jamo}>{same.initials[0]}</b> × <b className={n.jamo}>{same.initials[1]}</b>
-            </dd>
-          </div>
           {same.letters.length > 0 && (
             <div>
               <dt>함께 든 글자</dt>
@@ -262,15 +294,28 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
           <div>
             <dt>함께 든 자음·모음</dt>
             <dd>
-              {sameJamo.length > 0 ? <b className={n.jamo}>{sameJamo.join(" ")}</b> : "하나도 겹치지 않아요"}
-              {sameJamo.length === 0 && <small>서로 다른 소리로만 된 두 이름이에요.</small>}
+              {sameJamo.length > 0 ? (
+                <ul className={n.jamo}>
+                  {sameJamo.map((j) => (
+                    <li key={j}>
+                      <b>{j}</b>
+                      {JAMO_NAMES[j] && <span>{JAMO_NAMES[j]}</span>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <>
+                  하나도 겹치지 않아요
+                  <small>서로 다른 소리로만 된 두 이름이에요.</small>
+                </>
+              )}
             </dd>
           </div>
           <div>
             <dt>이름 전체 획수</dt>
             <dd>
               <b>
-                {strokes[0]}획 × {strokes[1]}획
+                나 {strokes[0]}획 · 상대 {strokes[1]}획
               </b>
               <small>{strokes[0] === strokes[1] ? "획수까지 똑같아요." : `${Math.abs(strokes[0] - strokes[1])}획 차이예요.`}</small>
             </dd>
@@ -283,7 +328,7 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
           <h2 id="name-seen-title" className={t.cardTitle}>
             이번에 본 이름
           </h2>
-          <p className={t.cardLead}>점수가 높은 순서예요. 이 화면에만 있고, 다른 데로 가거나 창을 닫으면 사라져요.</p>
+          <p className={t.cardLead}>내 이름을 먼저 쓴 점수로, 높은 순서예요. 저장하지 않아서 창을 닫거나 새로 고치면 사라져요.</p>
           <ul className={n.seen}>
             {seen
               .map((pair) => ({ pair, score: scoreOf("me", method, pair) }))
@@ -293,10 +338,7 @@ function NameResult({ view, writing, onChange, onAnother, onShow }) {
                   <button
                     type="button"
                     aria-pressed={samePair(pair, view)}
-                    onClick={() => {
-                      onChange({ ...view, ...pair, first: "me" }, { write: true });
-                      onShow();
-                    }}
+                    onClick={() => onPick(pair)}
                   >
                     <span>
                       {pair.me} × {pair.partner}
@@ -342,13 +384,6 @@ function Example({ letters, rows }) {
       {sum > 9 && ` → ${sum % 10}`}
     </span>
   );
-}
-
-function OrderNote({ me, partner, a, b }) {
-  const lead = "번갈아 쓰는 순서가 달라지면 점수도 달라져요. 먼저 쓴 사람이 상대를 생각하는 마음으로 읽기도 해요. ";
-  if (a === b) return "이름 순서를 바꿔도 점수가 똑같아요. 먼저 쓴 사람의 마음으로 읽는다면, 서로 생각하는 크기가 같은 셈이에요.";
-  if (Math.abs(a - b) <= 10) return `${lead}그렇게 읽으면 두 사람이 비슷비슷하네요.`;
-  return `${lead}그렇게 읽으면 ${a > b ? me : partner} 쪽 숫자가 ${Math.abs(a - b)}점 더 커요.`;
 }
 
 /** 점수가 함께 적힌 고르기 단추 두 개. 고르기 전에도 바꾸면 몇 점인지 보여요 */
