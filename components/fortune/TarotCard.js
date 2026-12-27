@@ -24,7 +24,7 @@ export function TarotMini({ card }) {
   return (
     <span className={styles.mini}>
       {hasArt(card.no) ? (
-        <img src={artSrc(card.no, true)} alt="" width={144} height={216} loading="lazy" draggable="false" />
+        <img src={artSrc(card.no, true)} alt="" width={216} height={324} loading="lazy" draggable="false" />
       ) : (
         <span className={styles.noArt}>{card.no}</span>
       )}

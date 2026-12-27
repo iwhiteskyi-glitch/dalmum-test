@@ -27,7 +27,7 @@ for (const file of readdirSync(SRC)) {
   if (Math.abs(width / height - 2 / 3) > 0.02) console.log(`  주의: ${file}은 2:3이 아니에요(${width}x${height}). 가운데를 잘라요.`);
   const picture = () => (FLIP.has(no) ? sharp(`${SRC}/${file}`).flop() : sharp(`${SRC}/${file}`));
   await picture().resize(480, 720, { fit: "cover" }).webp({ quality: 74, effort: 6 }).toFile(`${OUT}/${no}.webp`);
-  await picture().resize(144, 216, { fit: "cover" }).sharpen({ sigma: 0.6 }).webp({ quality: 72, effort: 6 }).toFile(`${OUT}/s/${no}.webp`);
+  await picture().resize(216, 324, { fit: "cover" }).sharpen({ sigma: 0.6 }).webp({ quality: 72, effort: 6 }).toFile(`${OUT}/s/${no}.webp`);
   done.push(no);
   console.log(`${file} → ${kb(`${OUT}/${no}.webp`)}, 작은 그림 ${kb(`${OUT}/s/${no}.webp`)}${FLIP.has(no) ? " (좌우 뒤집음)" : ""}`);
 }

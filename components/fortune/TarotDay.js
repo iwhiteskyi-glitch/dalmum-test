@@ -33,7 +33,7 @@ function openInBook(e, no) {
   if (!entry) return;
   e.preventDefault();
   for (let el = entry; el; el = el.parentElement) if (el.tagName === "DETAILS") el.open = true;
-  entry.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" });
+  entry.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "nearest" });
   entry.querySelector("summary").focus({ preventScroll: true });
 }
 

@@ -29,6 +29,9 @@ export default function TarotPage() {
       <TarotDay />
 
       <MoreInfo title="타로가 궁금하다면" lead="타로는 어떤 카드인지, 카드마다 무슨 뜻인지 모아 뒀어요. 궁금한 항목을 눌러 보세요.">
+        <Fold title="타로 카드 22장의 뜻과 그림" hint="그림을 누르면 뜻과 이야기가 펼쳐져요">
+          <TarotBook />
+        </Fold>
         <Fold open title="타로가 처음이라면" hint="카드놀이에서 시작된 이야기">
           <p className={styles.sectionText}>
             타로는 15세기 이탈리아 북부에서 카드놀이를 하려고 만든 카드예요. 이 카드로 점을 보는 일은 18세기 후반 프랑스에서부터
@@ -66,9 +69,6 @@ export default function TarotPage() {
             옛 프랑스 카드에서는 8번이 ‘정의’, 11번이 ‘힘’이에요. 1909년에 나온 라이더–웨이트 카드가 두 장의 자리를 바꿨고, 여기서도
             요즘 많이 쓰는 이 차례를 따랐어요.
           </p>
-        </Fold>
-        <Fold title="타로 카드 22장의 뜻" hint="카드를 누르면 뜻과 그림 이야기가 펼쳐져요">
-          <TarotBook />
         </Fold>
       </MoreInfo>
 

@@ -75,7 +75,7 @@ for (const c of CARDS) {
 const art = JSON.parse(read("lib/fortune/tarotArt.json")).cards;
 same(art, [...new Set(art)].filter((n) => Number.isInteger(n) && n >= 0 && n < 22).sort((a, b) => a - b), "그림 목록");
 await Promise.all(
-  art.flatMap((no) => [[`public/tarot/${no}.webp`, 480, 720, 110], [`public/tarot/s/${no}.webp`, 144, 216, 20]]).concat([["public/tarot/back.webp", 0, 0, 60]]).map(async ([path, w, h, maxKb]) => {
+  art.flatMap((no) => [[`public/tarot/${no}.webp`, 480, 720, 110], [`public/tarot/s/${no}.webp`, 216, 324, 30]]).concat([["public/tarot/back.webp", 0, 0, 60]]).map(async ([path, w, h, maxKb]) => {
     if (!existsSync(join(ROOT, path))) return ok(false, `${path} 파일 없음`);
     const file = read(path);
     const meta = await sharp(file).metadata();
