@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>타로 그림 22장 만들기</title>
+<style>
+:root {
+  --ink: #30242c; --muted: #6f616a; --line: #e6ddd6; --bg: #faf6f1; --card: #fff;
+  --f: #5a4fcf; --f-deep: #3d3192; --f-soft: #eeebfb; --ok: #25794f; --ok-soft: #e4f3ea;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.65 "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere;
+}
+main { max-width: 1000px; margin: 0 auto; padding: 28px 18px 90px; }
+h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.3; }
+h2 { margin: 40px 0 6px; font-size: 21px; line-height: 1.35; }
+p { margin: 0; }
+.lead { color: var(--muted); }
+.box { margin-top: 20px; padding: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+.start { display: grid; gap: 22px; }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+.steps li > span {
+  width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--f); color: #fff; font-size: 14px; font-weight: 800;
+}
+.path { display: inline-block; padding: 2px 10px; border-radius: 8px; background: var(--f-soft); color: var(--f-deep); font-size: 15px; font-weight: 700; }
+.sample { justify-self: center; width: 150px; padding: 9px 9px 0; border-radius: 14px; background: var(--f-deep); color: #fff; text-align: center; }
+.sample div {
+  aspect-ratio: 2 / 3; display: grid; place-items: center; border-radius: 7px; background: #fbf3e2; color: #8a7a5c; font-size: 14px; line-height: 1.5;
+}
+.sample b { display: block; padding: 7px 0 9px; font-size: 15px; }
+.sampleNote { font-size: 14px; color: var(--muted); text-align: center; text-wrap: balance; }
+@media (min-width: 720px) { .start { grid-template-columns: minmax(0, 1fr) 210px; align-items: center; } }
+
+.count { position: sticky; top: 0; z-index: 2; margin: 26px -18px 0; padding: 10px 18px; background: var(--bg); border-bottom: 1px solid var(--line); font-weight: 800; }
+.bar { height: 8px; margin-top: 6px; border-radius: 99px; background: #eadfd6; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width 0.2s; }
+
+.cards { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+@media (min-width: 720px) { .cards { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (min-width: 900px) { #first { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cards li { min-width: 0; padding: 16px; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; scroll-margin-top: 80px; }
+.cards li.drawn { background: var(--ok-soft); border-color: #b9dcc8; }
+.head { display: flex; align-items: center; gap: 10px; }
+.no { flex: none; min-width: 34px; height: 34px; padding: 0 8px; display: grid; place-items: center; border-radius: 10px; background: var(--f-soft); color: var(--f-deep); font-weight: 800; }
+h3 { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.35; }
+.done { flex: none; display: flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.done input { width: 20px; height: 20px; accent-color: var(--ok); }
+.look { margin-top: 8px; font-weight: 700; text-wrap: balance; }
+.why { margin-top: 4px; font-size: 14.5px; color: var(--muted); text-wrap: pretty; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+button.copy {
+  min-height: 44px; padding: 8px 20px; border: 0; border-radius: 99px; background: var(--f); color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+}
+button.copy.ok { background: var(--ok); }
+button.copy.light { background: var(--f-soft); color: var(--f-deep); }
+button.copy.light.ok { background: var(--ok); color: #fff; }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid #f0a13c; outline-offset: 2px; }
+.file { font-size: 14px; color: var(--muted); }
+details { margin-top: 10px; }
+summary { padding: 4px 0; font-size: 14px; color: var(--muted); cursor: pointer; }
+pre {
+  margin: 6px 0 0; padding: 12px; border-radius: 12px; background: #f4eee8; font: 13.5px/1.6 Consolas, Menlo, monospace; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; user-select: all;
+}
+.checks { margin: 8px 0 0; padding-left: 20px; }
+.checks li + li { margin-top: 4px; }
+.fixes { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.fixes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 0; border-top: 1px solid var(--line); }
+.fixes li:first-child { border-top: 0; }
+.fixes span { flex: 1 1 220px; }
+.fixes small { display: block; color: var(--muted); font-size: 14px; }
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 14px;
+  background: var(--ink); color: #fff; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>타로 그림 22장 만들기</h1>
+  <p class="lead">카드마다 우리 옛이야기에서 어울리는 장면을 골랐어요. 단추를 눌러 글을 복사하고, 챗GPT에 붙여 넣으면 돼요.</p>
+
+  <section class="box start">
+    <ol class="steps">
+      <li><span>1</span><p><b>8번 힘부터 그려요.</b> 나머지 그림이 모두 이 그림체를 따라가니까, 마음에 들 때까지 다시 그려도 돼요.</p></li>
+      <li><span>2</span><p><b>같은 대화에서 18번, 4번을 이어서 그려요.</b> 대화를 새로 열 때는 8번 그림을 함께 첨부해 주세요.</p></li>
+      <li><span>3</span><p><b>세 장을 폴더에 넣고 알려 주세요.</b> 카드 모양에 넣어 보고 괜찮으면 나머지 19장을 그려요.<br><span class="path">얼굴비교 › docs › fortune › tarot › 그림원본</span></p></li>
+      <li><span>4</span><p>파일 이름은 번호만 적으면 돼요(8.png). 바꾸기 번거로우면 그대로 넣으셔도 돼요. 제가 그림을 보고 맞출게요.</p></li>
+    </ol>
+    <div>
+      <div class="sample" aria-hidden="true" style="margin: 0 auto"><div>그림만<br>그려요</div><b>8 · 힘</b></div>
+      <p class="sampleNote" style="margin-top: 8px">테두리·번호·이름은 화면을 만들 때 제가 넣어요.</p>
+    </div>
+  </section>
+
+  <div class="count"><span id="count">22장 중 0장 그렸어요</span><div class="bar"><i id="bar"></i></div></div>
+
+  <h2>먼저 그릴 세 장</h2>
+  <p class="lead">그림체를 정하는 그림이에요. 8 → 18 → 4 차례로 그려 주세요.</p>
+  <ol class="cards" id="first"></ol>
+
+  <h2>그림마다 이것만 봐 주세요</h2>
+  <div class="box" style="margin-top: 12px">
+    <ul class="checks">
+      <li>세로로 길고, 테두리 없이 끝까지 칠해졌나요?</li>
+      <li>글자, 한자, 빨간 도장이 없나요?</li>
+      <li>손과 얼굴이 이상하지 않나요?</li>
+      <li>옷과 집이 우리 것으로 보이나요?</li>
+      <li>작게 줄여 봐도 무엇을 그렸는지 알 수 있나요?</li>
+    </ul>
+    <h3 style="margin-top: 20px">다시 그려 달라고 할 때 보내는 글</h3>
+    <ul class="fixes" id="fixes"></ul>
+  </div>
+
+  <h2>나머지 19장</h2>
+  <p class="lead">세 장을 확인한 다음에 그려 주세요. 하루에 몇 장씩 나눠 그려도 돼요.</p>
+  <ol class="cards" id="rest"></ol>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="application/json" id="data">
+{
+  "open": "Use the image generation tool (not code) and paint exactly one picture.",
+  "match": "Match the style of the tiger picture (the first picture in this chat, or the attached one) exactly: same ink lines, same colors, same paper texture. Paint a completely new scene.",
+  "style": [
+    "Style: modern Korean minhwa folk painting. Confident black ink outlines, flat mineral pigment colors, warm ivory hanji paper texture showing through, very little shading. Limited colors: indigo blue, cinnabar red, ochre gold, pine green, soft pink and ivory. Warm, friendly, slightly humorous mood. People have simple, gentle faces and are fully dressed. Clothing, houses and objects are traditional Korean, not Chinese or Japanese.",
+    "Composition: vertical 2:3 portrait, 1024x1536. One large main subject in the center that is easy to recognize even at a very small size, only a few background elements, calm open space. Keep heads, hands and important objects away from the edges. The painting fills the whole image to every edge.",
+    "Do not include: text, letters, numbers, Chinese characters, red seal stamps, signatures, watermarks, frames, borders, margins, card shapes, photo-realistic or 3D rendering."
+  ],
+  "first": [8, 18, 4],
+  "cards": [
+    { "no": 0, "name": "바보", "look": "봇짐을 메고 언덕길을 걷는 나그네와 하얀 강아지",
+      "why": "처음 길을 나서는 카드라서, 봇짐 하나 메고 가볍게 떠나는 나그네예요.",
+      "scene": "A cheerful young traveler in a simple white and indigo hanbok and a wide straw hat walks lightly along the top of a green hill in the morning, looking up at the sky, with a small cloth bundle tied to a stick over one shoulder. A small white puppy trots happily at the traveler's feet. The hill ends in a gentle drop just ahead. A few white wildflowers and one drifting cloud. Light ivory background." },
+    { "no": 1, "name": "마법사", "look": "막대 끝에 대접을 돌리는 재주꾼",
+      "why": "옛 타로에서 이 카드는 거리의 재주꾼이었어요. 우리에게는 대접을 막대 끝에 돌리던 남사당 재주꾼(버나)이 있어요.",
+      "scene": "A confident Korean street performer in a colorful hanbok with a red sash holds a long thin stick straight up in one hand and spins a round dish on its tip, high above the head, smiling. On a small low table in front of the performer lie four things: a gourd bowl, a short wooden staff, a folding fan and one old brass coin with a square hole. Small golden sparkles circle the spinning dish. Light ivory background." },
+    { "no": 2, "name": "여사제", "look": "달이 비친 물그릇 앞에 조용히 앉은 여인",
+      "why": "마음속 소리에 귀 기울이는 카드예요. 이른 새벽에 길은 맑은 물(정화수)을 떠 놓고 마음을 모으던 모습이에요.",
+      "scene": "A serene woman in a white jacket and a deep indigo skirt (hanbok) sits quietly with folded hands behind a small low table. On the table stands one white porcelain bowl of clear water, and a crescent moon is reflected in the water. A tall dark earthenware jar stands on each side of her like a pair of pillars. Deep indigo night sky with a thin crescent moon above." },
+    { "no": 3, "name": "여황제", "look": "꽃밭에 앉아 꽃 한 송이를 든 할머니",
+      "why": "기르고 돌보는 카드라서, 아이를 점지하고 돌본다는 삼신할머니를 꽃밭에 앉혔어요.",
+      "scene": "A warm, dignified grandmother goddess from Korean folklore, with silver hair, a crown of fresh flowers and a red and green ceremonial hanbok, sits in the middle of a garden overflowing with large blossoms. She holds one glowing pink flower in both hands like a treasure. Around her are ripe pomegranates, bowing golden grain and two butterflies. Light ivory background." },
+    { "no": 4, "name": "황제", "look": "해와 달, 다섯 봉우리 병풍 앞에 앉은 임금",
+      "why": "질서와 책임의 카드예요. 뒤의 병풍은 조선 임금의 자리 뒤에 놓던 일월오봉도예요.",
+      "scene": "A dignified Korean emperor with a gray beard, in a golden-yellow royal robe and a black Joseon royal cap, sits upright on a red wooden throne and looks straight ahead. Behind him stands a wide folding screen painted with a red sun, a white moon, five blue and green mountain peaks, two waterfalls and two pine trees with red trunks. Symmetrical composition. Light ivory background." },
+    { "no": 5, "name": "교황", "look": "두 아이를 가르치는 서당 훈장님",
+      "why": "가르침과 배움의 카드라서 서당 훈장님이에요.",
+      "scene": "A kind old village schoolmaster with a white beard, a white robe and a black horsehair hat sits behind a low wooden desk with an open book whose pages are completely blank, raising one hand as he teaches. Two children in colorful hanbok kneel politely in front of him, seen from behind. One old brass key hangs on the wall. Light ivory background." },
+    { "no": 6, "name": "연인", "look": "까치가 놓은 다리 위에서 만난 두 사람",
+      "why": "견우와 직녀가 오작교에서 만나는 장면이에요. 양쪽의 큰 별 두 개가 견우성과 직녀성이에요.",
+      "scene": "A grown man and a grown woman in elegant hanbok meet in the middle of an arched bridge made of many black-and-white magpies with spread wings, and reach out to take each other's hands. Under the bridge flows a river of stars. Deep indigo night sky with two large bright stars, one on each side." },
+    { "no": 7, "name": "전차", "look": "흰 말과 검은 말이 끄는 수레, 깃털 모자를 쓴 사람",
+      "why": "앞으로 달려가는 카드예요. 고구려 사람들은 모자에 새 깃털을 꽂아 꾸몄어요.",
+      "scene": "A confident driver in an ancient Korean Goguryeo-style outfit, wearing a cap decorated with two long bird feathers, stands in a light two-wheeled wooden cart and holds the reins. Two strong horses, one white and one black, gallop side by side toward the viewer. Seen from the front at a slight angle, so that everything fits the tall picture. Swirling dust clouds in folk-painting patterns. Light ivory background." },
+    { "no": 8, "name": "힘", "look": "호랑이 머리에 가만히 손을 얹은 여인, 다른 손에는 곶감",
+      "why": "억누르지 않고 달래는 힘이에요. 곶감은 호랑이가 곶감을 무서워했다는 옛이야기에서 왔어요.",
+      "scene": "A calm young woman in a pink jacket and an indigo skirt (hanbok) gently rests one hand on the head of a huge folk-painting tiger. The tiger has big round eyes, bold stripes and a curled tail, keeps its mouth closed, and leans against her like a happy cat. In her other hand she holds a short string of orange dried persimmons. One pine branch at the top. Light ivory background." },
+    { "no": 9, "name": "은둔자", "look": "눈 덮인 밤길에 등불을 든 늙은 선비",
+      "why": "혼자 조용히 길을 찾는 카드예요.",
+      "scene": "An old Korean scholar with a long white beard, a gray robe and a wide black hat (gat) walks alone on a snowy mountain path at night, holding up a glowing round paper lantern in one hand and a wooden staff in the other. The warm light of the lantern falls on the snow. One old bent pine tree. Deep indigo night sky with a few slow snowflakes." },
+    { "no": 10, "name": "운명의 수레바퀴", "look": "커다란 물레방아와 네 계절",
+      "why": "돌고 도는 흐름의 카드라서, 물레방아 둘레에 봄꽃·여름 잎·단풍·눈송이를 두었어요.",
+      "scene": "One very large round wooden water wheel beside a small thatched-roof mill, turned by a clear stream, with bright drops of water flying off. Around the wheel, near the four corners of the picture, float a pink spring blossom, a green summer leaf, a red autumn maple leaf and a pale blue snowflake. Light ivory background." },
+    { "no": 11, "name": "정의", "look": "저울 앞에 똑바로 앉은 해태",
+      "why": "해태는 옳고 그름을 가린다는 상상의 동물이에요.",
+      "scene": "A Haetae, the Korean mythical guardian beast that tells right from wrong, sits upright and looks straight ahead. It looks like a sturdy, friendly lion with blue-green scales, a curly mane, large round eyes and a small bell at its neck. In front of it stands an old brass balance scale with two empty pans hanging perfectly level. Symmetrical composition. Light ivory background." },
+    { "no": 12, "name": "매달린 사람", "look": "낮은 나뭇가지에 거꾸로 매달려 노는 사람과 작은 박쥐",
+      "why": "잠시 멈추고 거꾸로 보는 카드예요. 박쥐는 한자 소리가 ‘복’과 같아서, 옛 물건에 복을 비는 무늬로 넣었어요.",
+      "scene": "A relaxed young person in a light green hanbok hangs upside down just for fun, knees hooked over a low, thick pine branch, arms folded, with a peaceful smile, close to the ground and safe. A straw hat has fallen on the grass just below. Right beside them one small friendly bat hangs upside down in the same pose. A large pale moon in a soft blue evening sky." },
+    { "no": 13, "name": "죽음", "look": "눈 속에서 한 가지에만 꽃이 핀 늙은 매화나무",
+      "why": "한 가지가 끝나고 새로 시작되는 카드예요. 처음 보는 사람이 놀라지 않게, 겨울 끝에 핀 매화로 그려요.",
+      "scene": "An old bent plum tree stands in the last snow of winter. Most of its branches are bare and dark, but one branch is covered in fresh pink plum blossoms. A few old leaves lie on the snow. Behind the tree, beyond low hills, the sun is just rising and the sky turns from indigo to soft orange. Quiet, hopeful mood, no people." },
+    { "no": 14, "name": "절제", "look": "병에서 항아리로 물을 옮겨 붓는 선녀",
+      "why": "두 그릇의 물을 알맞게 섞는 카드예요. 옛 타로에서는 천사가 하던 일을 옛이야기 속 선녀가 해요.",
+      "scene": "A graceful heavenly maiden from Korean folklore, fully dressed in a long flowing pink and sky-blue hanbok with long floating ribbons like wings, stands at the edge of a clear stream. She carefully pours water from a white porcelain bottle in her raised hand into a pale green celadon jar in her lower hand, and the water makes one smooth arc. Blue irises bloom at the water's edge. Light ivory background." },
+    { "no": 15, "name": "악마", "look": "엽전 더미에 앉아 엽전 하나를 내미는 도깨비, 뿔은 없어요",
+      "why": "솔깃한 유혹의 카드예요. 도깨비 뿔은 일본에서 온 모습이라는 지적이 있어서 뺐어요.",
+      "scene": "A mischievous Korean dokkaebi, a big shaggy-haired goblin who looks like a strong village man in a worn hanbok, sits on a heap of old brass coins with a wide cheeky grin and holds out one shiny coin to the viewer. A smooth wooden club rests on his shoulder. He has NO horns, NO fangs, and the club has NO spikes. A loose rope lies untied at his feet. Small blue will-o'-the-wisp flames float around him. Deep indigo night background. Playful, not scary." },
+    { "no": 16, "name": "탑", "look": "번개를 맞고 지붕이 모자처럼 벗겨진 망루",
+      "why": "갑자기 무너진 뒤에 새 하늘이 보이는 카드예요. 사람이 다치는 장면은 넣지 않아요.",
+      "scene": "A tall old Korean wooden watchtower on a hill at night is struck by one bright golden lightning bolt, and its tiled roof pops off into the air like a hat, with a few roof tiles and sparks flying. No people. Swirling dark clouds in folk-painting patterns, but on one side the clouds open and a patch of clear starry sky appears. Deep indigo night." },
+    { "no": 17, "name": "별", "look": "첨성대 위에 뜬 큰 별과 북두칠성",
+      "why": "희망의 카드예요. 신라 때 하늘을 살피던 곳으로 알려진 첨성대예요.",
+      "scene": "Cheomseongdae, the ancient bottle-shaped stone observatory of Gyeongju, stands in a quiet field of wildflowers at night. Right above it shines one very large golden star, and beside it the seven stars of the Big Dipper. A small pond in front reflects the starlight. Deep indigo night sky." },
+    { "no": 18, "name": "달", "look": "달 속에서 방아 찧는 토끼와 달을 올려다보는 강아지",
+      "why": "또렷하지 않은 마음과 꿈의 카드예요. 달에서 토끼가 방아를 찧는다는 옛이야기에서 왔어요.",
+      "scene": "A huge full moon fills the upper half of the picture. Inside the moon, a rabbit pounds rice in a wooden mortar under a small tree, painted in soft gold. Below, a winding path runs between two dark hills to a still pond that reflects the moon, and one small dog sits by the pond looking up. Deep indigo night sky with a thin band of mist." },
+    { "no": 19, "name": "태양", "look": "세 발 까마귀가 든 붉은 해와 해바라기밭의 아이",
+      "why": "기쁨의 카드예요. 해 속에 사는 세 발 까마귀(삼족오)는 고구려 벽화에 나와요.",
+      "scene": "A big round red sun fills the upper part of the picture, with a black three-legged crow standing inside it. Below, a laughing child in a jacket with rainbow-striped sleeves runs with wide open arms through a field of tall sunflowers. Bright and joyful, ivory and golden background." },
+    { "no": 20, "name": "심판", "look": "초가지붕 위에서 우는 새벽닭과 깨어나는 마을",
+      "why": "깨어나라고 부르는 카드예요. 옛 타로의 나팔 소리를 새벽닭 울음으로 바꿨어요.",
+      "scene": "A proud rooster with long colorful tail feathers stands on the ridge of a thatched roof at dawn and crows toward the sky with its beak wide open. Below, a small sleepy Korean village is waking up: doors open and windows light up one by one. The sky turns from indigo to bright orange." },
+    { "no": 21, "name": "세계", "look": "보름달 아래 손잡고 둥글게 도는 강강술래",
+      "why": "마지막 카드, 온전히 이룬 모습이라서 다 함께 큰 원을 그려요.",
+      "scene": "Seen from slightly above, about ten women in colorful hanbok hold hands and dance in one big round circle on a meadow, their long skirts swirling. A huge golden full moon shines at the top, and a ring of flowers surrounds the dancers. Deep indigo night sky." }
+  ],
+  "fixes": [
+    { "when": "글자나 도장이 들어갔을 때", "text": "Paint the same scene again without any text, letters, numbers, Chinese characters, seal stamps or signatures." },
+    { "when": "테두리가 생기거나 가운데에만 그려졌을 때", "text": "Paint the same scene again. The painting must fill the whole vertical image to every edge: no frame, no border, no margins, no card shape." },
+    { "when": "그림체가 달라졌을 때", "tip": "8번 그림을 첨부해서 함께 보내 주세요.", "text": "Paint the same scene again in exactly the style of the attached picture: same black ink outlines, same flat colors, same ivory hanji paper texture." },
+    { "when": "사진이나 입체처럼 나왔을 때", "text": "Paint the same scene again as a flat folk painting with black ink outlines and flat colors. No photo-realism, no 3D shading." },
+    { "when": "옷이나 집이 중국·일본 것처럼 보일 때", "text": "Paint the same scene again with traditional Korean hanbok and traditional Korean houses, not Chinese or Japanese ones." },
+    { "when": "너무 복잡해서 알아보기 어려울 때", "text": "Paint the same scene again, simpler: make the main subject larger and remove most of the small background details." }
+  ]
+}
+</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const KEY = "tarot-drawn";
+const $ = (id) => document.getElementById(id);
+const drawn = new Set((() => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } })());
+/** 챗GPT에 보낼 글. 8번이 기준 그림이라, 나머지에는 그 그림체를 따르라는 말이 더 들어가요 */
+const promptOf = (c) => [D.open, c.no === D.first[0] ? null : D.match, "Scene: " + c.scene, ...D.style].filter(Boolean).join("\n\n");
+
+let timer;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.add("on");
+  clearTimeout(timer);
+  timer = setTimeout(() => $("toast").classList.remove("on"), 2600);
+}
+/** 브라우저가 복사를 막으면 예전 방식으로 한 번 더 하고, 그것도 안 되면 false */
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  const area = Object.assign(document.createElement("textarea"), { value: text });
+  area.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.append(area); area.select();
+  let done = false; try { done = document.execCommand("copy"); } catch {}
+  area.remove(); return done;
+}
+function copyButton(label, text, name, onFail, light) {
+  const b = Object.assign(document.createElement("button"), { type: "button", className: "copy" + (light ? " light" : ""), textContent: label });
+  b.setAttribute("aria-label", `${name} ${label}`);
+  b.onclick = async () => {
+    if (!(await copy(text))) return onFail();
+    b.textContent = "복사했어요"; b.classList.add("ok"); toast(`${name} 글을 복사했어요. 챗GPT에 붙여 넣어 주세요.`);
+    setTimeout(() => { b.textContent = label; b.classList.remove("ok"); }, 2600);
+  };
+  return b;
+}
+const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || "", textContent: text || "" });
+
+function showCount() {
+  $("count").textContent = drawn.size === D.cards.length ? "22장을 모두 그렸어요" : `22장 중 ${drawn.size}장 그렸어요`;
+  $("bar").style.width = (drawn.size / D.cards.length) * 100 + "%";
+}
+function cardOf(c) {
+  const li = document.createElement("li"), name = `${c.no}번 ${c.name}`;
+  const head = el("div", "head"), done = el("label", "done"), check = Object.assign(document.createElement("input"), { type: "checkbox", checked: drawn.has(c.no) });
+  check.setAttribute("aria-label", `${name} 그렸어요`);
+  done.append(check, "그렸어요");
+  head.append(el("span", "no", String(c.no)), el("h3", "", c.name), done);
+  const more = document.createElement("details"), text = el("pre", "", promptOf(c));
+  more.append(el("summary", "", "보낼 글 보기"), text);
+  const row = el("div", "row");
+  row.append(copyButton("글 복사하기", promptOf(c), name, () => {
+    more.open = true; getSelection().selectAllChildren(text); toast("글을 골라 두었어요. Ctrl+C를 눌러 복사해 주세요.");
+  }), el("span", "file", `저장 이름 ${c.no}.png`));
+  li.append(head, el("p", "look", c.look), el("p", "why", c.why), row, more);
+  li.classList.toggle("drawn", check.checked);
+  check.onchange = () => {
+    if (check.checked) drawn.add(c.no); else drawn.delete(c.no);
+    li.classList.toggle("drawn", check.checked);
+    try { localStorage.setItem(KEY, JSON.stringify([...drawn])); } catch {}
+    showCount();
+  };
+  return li;
+}
+$("first").append(...D.first.map((no) => cardOf(D.cards[no])));
+$("rest").append(...D.cards.filter((c) => !D.first.includes(c.no)).map(cardOf));
+$("fixes").append(...D.fixes.map((f) => {
+  const li = document.createElement("li"), what = el("span", "", f.when);
+  if (f.tip) what.append(el("small", "", f.tip));
+  li.append(what, copyButton("글 복사하기", f.text, f.when, () => prompt("아래 글을 복사해 주세요.", f.text), true));
+  return li;
+}));
+showCount();
+</script>
+</body>
+</html>

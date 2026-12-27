@@ -33,3 +33,6 @@ yarn-error.log*
 
 # dream art originals (large, kept locally)
 docs/dream/그림원본/
+
+# tarot art originals (large, kept locally)
+docs/fortune/tarot/그림원본/
