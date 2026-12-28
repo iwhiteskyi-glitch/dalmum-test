@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import s from "./stack.module.css";
+import { burstFrom, hopClass, hopDelay, PowerFx } from "../PowerFx";
 import { EMPTY } from "@/lib/games/stack/stack";
 import { PICTURE_NAMES, tileUrl } from "@/lib/games/link/pictures";
 
@@ -51,7 +52,7 @@ export function tileSide(spots, width, height) {
 const sideOf = (edge) =>
   Array.from({ length: edge }, (_, k) => `${k + 1}px ${k + 1}px 0 ${k >= edge - 1 ? "#b08f5e" : "#dcc7a0"}`).join(", ");
 
-const StackBoard = memo(function StackBoard({ board, ids, tile, selected, hint, shake, gone, moveMs, hidden, onPress }) {
+const StackBoard = memo(function StackBoard({ board, ids, tile, selected, hint, shake, gone, fx, moveMs, hidden, onPress }) {
   const { spots, cells } = board;
   const { lift, edge, top, width, height } = useMemo(() => measure(spots, tile), [spots, tile]);
   // 처음에만 아래층부터 차례로 내려앉아요
@@ -73,10 +74,14 @@ const StackBoard = memo(function StackBoard({ board, ids, tile, selected, hint, 
     if (e.detail === 0 && e.timeStamp - touchedAt.current > 600) onPress(index);
   };
 
-  const at = (index) => {
+  const corner = (index) => {
     const p = spots[index];
-    return `translate(${(p.x * tile) / 2 + (top - p.z) * lift}px, ${(p.y * tile) / 2 + (top - p.z) * lift}px)`;
+    return { left: (p.x * tile) / 2 + (top - p.z) * lift, top: (p.y * tile) / 2 + (top - p.z) * lift };
   };
+  const at = (index) => `translate(${corner(index).left}px, ${corner(index).top}px)`;
+  const middle = (index) => ({ x: corner(index).left + tile / 2, y: corner(index).top + tile / 2 });
+  // 파워가 켜지면 방금 누른 타일에서 고리가 퍼지고, 고리가 닿는 차례로 타일이 들썩여요
+  const burst = fx?.burst ? burstFrom(middle(fx.at[1]), width, height) : null;
   // 이름표(id) 순서로 그려서, 섞을 때 같은 타일이 제자리에서 새 자리로 날아가요
   const order = cells
     .map((_, index) => index)
@@ -84,42 +89,46 @@ const StackBoard = memo(function StackBoard({ board, ids, tile, selected, hint, 
     .sort((a, b) => ids[a] - ids[b]);
 
   return (
-    <div
-      className={`${s.board} ${fresh ? s.fresh : ""} ${hidden ? s.hidden : ""}`}
-      style={{ width, height, "--tile": `${tile}px`, "--side": sideOf(edge), "--move": `${moveMs}ms` }}
-      role="group"
-      aria-label="쌓인 타일"
-    >
-      {order.map((index) => {
-        const { x, y, z } = spots[index];
-        const cls = [
-          s.tile,
-          index === selected ? s.picked : "",
-          hint?.includes(index) ? s.hinted : "",
-          shake?.index === index ? s.shaking : "",
-        ].join(" ");
-        return (
-          <button
-            key={ids[index]}
-            type="button"
-            className={cls}
-            // 뒤에 놓인 자리일수록 위층이라 위에 그려요
-            style={{ transform: at(index), zIndex: index + 1, "--z": z }}
-            aria-label={`${PICTURE_NAMES[cells[index]]}, ${z + 1}층 ${y / 2 + 1}행 ${x / 2 + 1}열`}
-            aria-pressed={index === selected}
-            onPointerDown={(e) => onDown(e, index)}
-            onClick={(e) => onClick(e, index)}
-          >
-            <img src={tileUrl(cells[index])} alt="" draggable="false" />
-          </button>
-        );
-      })}
-      {gone?.removed.map((r) => (
-        <span key={`${gone.key}-${r.id}`} className={`${s.tile} ${s.gone}`} style={{ transform: at(r.index) }} aria-hidden="true">
-          <img src={tileUrl(r.picture)} alt="" />
-        </span>
-      ))}
-    </div>
+    <>
+      <div
+        className={`${s.board} ${fresh ? s.fresh : ""} ${hidden ? s.hidden : ""} ${burst ? hopClass : ""}`}
+        style={{ width, height, "--tile": `${tile}px`, "--side": sideOf(edge), "--move": `${moveMs}ms` }}
+        role="group"
+        aria-label="쌓인 타일"
+      >
+        {order.map((index) => {
+          const { x, y, z } = spots[index];
+          const cls = [
+            s.tile,
+            index === selected ? s.picked : "",
+            hint?.includes(index) ? s.hinted : "",
+            shake?.index === index ? s.shaking : "",
+          ].join(" ");
+          return (
+            <button
+              key={ids[index]}
+              type="button"
+              className={cls}
+              // 뒤에 놓인 자리일수록 위층이라 위에 그려요
+              style={{ transform: at(index), zIndex: index + 1, "--z": z, "--d": burst ? hopDelay(burst, middle(index)) : undefined }}
+              aria-label={`${PICTURE_NAMES[cells[index]]}, ${z + 1}층 ${y / 2 + 1}행 ${x / 2 + 1}열`}
+              aria-pressed={index === selected}
+              onPointerDown={(e) => onDown(e, index)}
+              onClick={(e) => onClick(e, index)}
+            >
+              <img src={tileUrl(cells[index])} alt="" draggable="false" />
+            </button>
+          );
+        })}
+        {/* transform으로 놓은 것을 scale로 키우면 자리까지 밀려서, 사라지는 타일은 left·top으로 놓아요 */}
+        {gone?.removed.map((r) => (
+          <span key={`${gone.key}-${r.id}`} className={`${s.tile} ${s.gone}`} style={corner(r.index)} aria-hidden="true">
+            <img src={tileUrl(r.picture)} alt="" />
+          </span>
+        ))}
+      </div>
+      {fx && !hidden && <PowerFx key={fx.key} at={fx.at.map(middle)} burst={burst} bolt={fx.bolt} tile={tile} width={width} height={height} />}
+    </>
   );
 });
 

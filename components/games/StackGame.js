@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import styles from "./games.module.css";
 import s from "./stack/stack.module.css";
 import useScrollHold from "./useScrollHold";
+import { FX_MS, powerArea, PowerBadge, PowerFloor } from "./PowerFx";
 import StackBoard, { boardSize, tileSide } from "./stack/StackBoard";
 import StackHow from "./stack/StackHow";
 import { EMPTY, endlessSpec, isOpen, isStuck, isUncovered, LEVELS, makeBoard, shapeSpots, tileRangeOf, tilesLeft } from "@/lib/games/stack/stack";
@@ -105,6 +106,7 @@ export default function StackGame() {
   const [selected, setSelected] = useState(null);
   const [hint, setHint] = useState(null);
   const [gone, setGone] = useState(null);
+  const [fx, setFx] = useState(null);
   const [shake, setShake] = useState(null);
   const [message, setMessage] = useState(null);
   const [pausedAt, setPausedAt] = useState(null);
@@ -151,6 +153,7 @@ export default function StackGame() {
     setSelected(null);
     setHint(null);
     setGone(null);
+    setFx(null);
     setShake(null);
     setMessage(null);
     setMoving(false);
@@ -238,6 +241,12 @@ export default function StackGame() {
   const stuck = useMemo(() => Boolean(board) && isStuck(board), [board]);
   const powerOn = running && powerUntil.current > now;
   const locked = !running || moving;
+  // 시계는 0.25초마다 가서, 파워가 꺼지는 때는 따로 딱 맞춰요(남은 시간 줄이 다 줄었는데 아직 켜져 보이지 않게)
+  useEffect(() => {
+    if (!powerOn) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.max(0, powerUntil.current - Date.now()));
+    return () => clearTimeout(timer);
+  }, [powerOn]);
 
   /** 판을 끝내요(다 없앰·시간이 다 됨·더 뺄 짝이 없음) */
   const finish = (done, lastPlay) => {
@@ -293,12 +302,17 @@ export default function StackGame() {
     return () => document.removeEventListener("visibilitychange", onHide);
   }, []);
 
-  // 사라지는 짝, 흔들림, 섞인 타일이 날아가는 모습은 잠깐만
+  // 사라지는 짝, 파워 효과, 흔들림, 섞인 타일이 날아가는 모습은 잠깐만
   useEffect(() => {
     if (!gone) return;
     const timer = setTimeout(() => setGone(null), GONE_MS);
     return () => clearTimeout(timer);
   }, [gone]);
+  useEffect(() => {
+    if (!fx) return;
+    const timer = setTimeout(() => setFx(null), FX_MS);
+    return () => clearTimeout(timer);
+  }, [fx]);
   useEffect(() => {
     if (!shake) return;
     const timer = setTimeout(() => setShake(null), 320);
@@ -310,17 +324,20 @@ export default function StackGame() {
     return () => clearTimeout(timer);
   }, [moving]);
 
-  /** 짝을 없앤 뒤: 다 없앴는지·콤보·파워를 처리해요 */
-  const afterRemove = (result) => {
+  /** 짝을 없앤 뒤: 다 없앴는지·콤보·파워를 처리해요. byPower: 파워로 깬 짝인지 */
+  const afterRemove = (result, byPower = false) => {
     const t = Date.now();
     const count = t - combo.current.at <= COMBO_MS ? combo.current.count + 1 : 1;
     combo.current = { count, at: t };
+    const cleared = tilesLeft(result.play.board) === 0;
+    const powerUp = !cleared && count % POWER_EVERY === 0;
     setGone({ key: ++keys.current, removed: result.removed });
+    if (powerUp || byPower) setFx({ key: keys.current, at: result.removed.map((r) => r.index), burst: powerUp, bolt: byPower });
     setSelected(null);
     setHint(null);
     setMessage(null);
     setNow(t);
-    if (tilesLeft(result.play.board) === 0) {
+    if (cleared) {
       const ms = t - run.startedAt;
       let done;
       if (run.daily) done = { kind: "clear", ms, newBest: saveDaily(run.daily, ms) };
@@ -332,7 +349,7 @@ export default function StackGame() {
       finish(done, result.play);
       return;
     }
-    if (count % POWER_EVERY === 0) powerUntil.current = t + POWER_MS;
+    if (powerUp) powerUntil.current = t + POWER_MS;
     setRun({ ...run, play: result.play });
   };
 
@@ -349,7 +366,7 @@ export default function StackGame() {
       const result = breakWithPower(play, index);
       if (result) {
         powerUntil.current = 0;
-        afterRemove(result);
+        afterRemove(result, true);
         return;
       }
     }
@@ -529,8 +546,11 @@ export default function StackGame() {
   if (pausedAt !== null) info = "잠깐 멈췄어요";
   else if (!ready) info = "타일을 쌓는 중이에요";
   else if (powerOn) {
-    info = stuck ? "⚡ 파워! 막힌 타일도 눌러서 깰 수 있어요" : "⚡ 파워! 아무 타일이나 누르면 짝과 함께 깨져요";
-    tone = s.powerText;
+    info = (
+      <PowerBadge key={powerUntil.current} leftMs={powerUntil.current - now} totalMs={POWER_MS}>
+        {stuck ? "막힌 타일도 눌러서 깰 수 있어요" : "아무 타일이나 누르면 짝과 함께 깨져요"}
+      </PowerBadge>
+    );
   } else if (stuck) {
     info = "뺄 짝이 없어요! 섞기를 눌러 보세요";
     tone = s.warn;
@@ -558,7 +578,7 @@ export default function StackGame() {
   }
 
   return (
-    <div className={`${styles.slidePlay} ${s.play}`} ref={topRef}>
+    <div className={`${styles.slidePlay} ${s.play} ${powerArea}`} ref={topRef}>
       <div className={styles.slideTop}>
         <span className={styles.slideTitle}>
           {name} <small className={s.shape}>{SHAPE_NAMES[board.shape]} 모양</small>
@@ -599,7 +619,8 @@ export default function StackGame() {
         </p>
       )}
 
-      <div className={`${s.mat} ${powerOn ? s.power : ""}`} ref={matRef}>
+      <div className={s.mat} ref={matRef}>
+        <PowerFloor on={powerOn} />
         {tile > 0 && !ready && <div style={boardSize(spots, tile)} />}
         {tile > 0 && ready && (
           <StackBoard
@@ -611,6 +632,7 @@ export default function StackGame() {
             hint={hint}
             shake={shake}
             gone={gone}
+            fx={fx}
             moveMs={moving ? SHUFFLE_MOVE_MS : 0}
             hidden={pausedAt !== null}
             onPress={onPress}

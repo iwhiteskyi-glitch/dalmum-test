@@ -1,0 +1,295 @@
+/* 파워가 켜지고 쓰일 때의 화면 효과(PowerFx.js). 층층 짝꿍과 짝꿍 잇기가 함께 써요.
+   여기에는 gradient와 안쪽으로 번지는 그림자를 쓰지 않아요. 켜지는 순간 처음 그리느라 화면이 0.2~0.5초 멈췄어요
+   (2026-12-28에 하나씩 꺼 보며 잰 것). 한 가지 색과 도형만으로 그려요. */
+
+/* ---------- 타일 밑 바탕: 금색 테두리, 보랏빛, 천천히 도는 빛줄기. 판 둘레에는 숨 쉬듯 번지는 빛 ---------- */
+.area {
+  isolation: isolate;
+}
+.floor,
+.glow {
+  position: absolute;
+  inset: 0;
+  place-self: stretch;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease-in,
+    visibility 0s 0.3s;
+}
+.floor.on,
+.glow.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.12s ease-out;
+}
+.floor {
+  overflow: hidden;
+  background: #5b28ab;
+}
+.floor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #ffd54f;
+}
+/* 빛줄기 12개 */
+.floor i {
+  position: absolute;
+  inset: -50%;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-100 -100 200 200' fill='%23ffe8a0' fill-opacity='.13'><path d='M0 0L150 -4L145 40ZM0 0L132 72L105 107ZM0 0L78 128L38 145ZM0 0L4 150L-40 145ZM0 0L-72 132L-107 105ZM0 0L-128 78L-145 38ZM0 0L-150 4L-145 -40ZM0 0L-132 -72L-105 -107ZM0 0L-78 -128L-38 -145ZM0 0L-4 -150L40 -145ZM0 0L72 -132L107 -105ZM0 0L128 -78L145 -38Z'/><path d='M0 0L150 5L147 31ZM0 0L127 79L111 100ZM0 0L70 132L46 143ZM0 0L-5 150L-31 147ZM0 0L-79 127L-100 111ZM0 0L-132 70L-143 46ZM0 0L-150 -5L-147 -31ZM0 0L-127 -79L-111 -100ZM0 0L-70 -132L-46 -143ZM0 0L5 -150L31 -147ZM0 0L79 -127L100 -111ZM0 0L132 -70L143 -46Z'/></svg>") center / cover;
+}
+.floor.on i {
+  animation: spin 14s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.glow {
+  z-index: -1;
+}
+.glow i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 9px 2px rgba(255, 213, 79, 0.9),
+    0 0 28px 10px rgba(150, 60, 220, 0.6);
+}
+.glow.on i {
+  animation: breathe 0.55s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- 판 밖 안내 줄: 파워 알림과 남은 시간 ---------- */
+.badge {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #fff;
+  text-wrap: balance;
+  animation: pop 0.34s ease-out;
+}
+/* 글자 자리보다 조금 크게 깔아서, 켜지고 꺼질 때 아래 판이 밀리지 않아요 */
+.badge::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -3px -12px -6px;
+  border-radius: 15px;
+  background: #7d2cc4;
+  box-shadow:
+    0 0 0 1.5px #ffd54f,
+    0 1px 8px rgba(122, 40, 190, 0.45);
+}
+.badge b {
+  display: inline-block;
+  font-weight: 900;
+  color: #ffe27a;
+  animation: throb 0.4s 0.3s ease-in-out infinite alternate;
+}
+.fuel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.fuel i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffd54f;
+  transform-origin: 0 50%;
+  animation: drain linear both;
+}
+/* 옆으로는 제 크기보다 커지지 않아요. 화면 밖으로 삐져나오면 폰이 화면 높이를 잘못 알려 줘서 판 크기가 흔들려요 */
+@keyframes pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+  60% {
+    scale: 1 1.25;
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes throb {
+  to {
+    scale: 1.1;
+  }
+}
+@keyframes drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- 판 위에 잠깐: 퍼지는 고리, 별 조각, 번개, 들썩이는 타일 ---------- */
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  place-self: stretch;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.stage {
+  position: relative;
+}
+.wave,
+.spark,
+.bolt {
+  position: absolute;
+}
+/* 작게 그려 네 배 남짓 키워요. 커질수록 두께도 함께 두꺼워져요 */
+.wave {
+  width: calc(var(--reach) / 2);
+  height: calc(var(--reach) / 2);
+  margin: calc(var(--reach) / -4);
+  border: 3px solid #ffe88f;
+  border-radius: 50%;
+  box-shadow: 0 0 5px 1px rgba(178, 74, 255, 0.95);
+  animation: wave 0.55s cubic-bezier(0.3, 0.55, 0.5, 1) both;
+}
+@keyframes wave {
+  from {
+    transform: scale(0.15);
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(4.4);
+    opacity: 0;
+  }
+}
+.spark {
+  width: var(--star);
+  height: var(--star);
+  margin: calc(var(--star) / -2);
+  fill: #ffd54f;
+  animation: spark 0.55s cubic-bezier(0.15, 0.7, 0.35, 1) both;
+}
+.spark:nth-of-type(3n + 1) {
+  fill: #ff5c93;
+}
+.spark:nth-of-type(3n + 2) {
+  fill: #35c9f5;
+}
+@keyframes spark {
+  from {
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(120deg) scale(0.6);
+    opacity: 0;
+  }
+}
+.bolt {
+  inset: 0;
+  overflow: visible;
+  animation: flicker 0.5s linear both;
+}
+.bolt path {
+  fill: none;
+  stroke: rgba(140, 50, 220, 0.7);
+  stroke-width: calc(var(--bolt) * 3.4);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: strike 0.1s linear both;
+}
+.bolt path:nth-child(2) {
+  stroke: #ffd54f;
+  stroke-width: calc(var(--bolt) * 2);
+}
+.bolt path:nth-child(3) {
+  stroke: #fff;
+  stroke-width: var(--bolt);
+}
+@keyframes strike {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes flicker {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.6;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.hop > button {
+  animation: hop 0.3s ease-out;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes hop {
+  40% {
+    translate: 0 -5px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+/* 움직임을 줄이도록 해 둔 기기: 바탕색·테두리·안내 줄만 바뀌고, 남은 시간 줄은 한 칸씩 줄어요 */
+@media (prefers-reduced-motion: reduce) {
+  .floor,
+  .glow,
+  .floor.on,
+  .glow.on {
+    transition: none;
+  }
+  .fx {
+    display: none;
+  }
+  .badge,
+  .badge b,
+  .fuel i,
+  .glow.on i,
+  .floor.on i,
+  .hop > button {
+    animation: none;
+  }
+}
