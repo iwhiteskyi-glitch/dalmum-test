@@ -186,7 +186,8 @@ export default function Sudoku() {
   const elapsedNow = () => (run ? (pausedAt ?? Date.now()) - run.startedAt : 0);
 
   const leave = () => {
-    if (run && !run.done && elapsedNow() > 30000) {
+    // 막 시작한 문제는 묻지 않고 나가요. 이어 온 무한 도전은 바로 나가도 연속이 끊기니 꼭 물어봐요
+    if (run && !run.done && (elapsedNow() > 30000 || (run.stage === ENDLESS && run.streak > 0))) {
       const msg =
         run.stage === ENDLESS && run.streak > 0
           ? `지금 그만두면 연속 ${run.streak}문제에서 끝나요. 문제를 푼 뒤에 나가면 다음에 이어서 할 수 있어요. 나갈까요?`
@@ -522,7 +523,7 @@ export default function Sudoku() {
                 다음 단계
               </button>
             ) : (
-              <button type="button" className={styles.primary} onClick={() => start(ENDLESS)}>
+              <button type="button" className={styles.primary} onClick={() => start(ENDLESS, record.endlessSaved)}>
                 👑 무한 도전
               </button>
             )}

@@ -57,7 +57,10 @@ export default function LinkPage() {
         <Fold title="콤보·파워·힌트" hint="3초 안에 이어서 · 5콤보마다 파워">
           <ul className={styles.sectionText}>
             <li>한 쌍을 없앤 뒤 3초 안에 다음 쌍을 없애면 콤보가 이어져요.</li>
-            <li>5콤보마다 ⚡ 파워가 5초 동안 켜져요. 그동안 아무 타일이나 누르면 선과 상관없이 가장 가까운 같은 그림과 함께 깨져요.</li>
+            <li>
+              5콤보마다 ⚡ 파워가 5초 동안 켜지고 판 바탕이 보랏빛으로 바뀌어요. 그동안 딱 한 번, 아무 타일이나 누르면 선과
+              상관없이 가장 가까운 같은 그림과 함께 깨져요.
+            </li>
             <li>💡 힌트를 누르면 지금 이을 수 있는 짝 하나를 빨갛게 보여 줘요. 한 판에 세 번까지 쓸 수 있어요.</li>
             <li>⏸ 잠깐 멈추면 판이 가려지고 시간도 멈춰요. 다른 탭으로 가면 저절로 멈춰요.</li>
           </ul>
@@ -92,7 +95,7 @@ export default function LinkPage() {
         <span>
           <small>다른 게임도 있어요</small>
           <strong>미니게임 목록 보기</strong>
-          <span>스도쿠·틀린 그림 찾기·슬라이드 퍼즐·오목·장기·체스에도 도전해 보세요</span>
+          <span>층층 짝꿍·스도쿠·틀린 그림 찾기·오목·장기·체스에도 도전해 보세요</span>
         </span>
         <span className={styles.crossArrow} aria-hidden="true">
           →

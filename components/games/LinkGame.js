@@ -2,7 +2,11 @@
 
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./games.module.css";
-import { EMPTY, endlessSpec, findPair, LEVELS, makeBoard, TILE_PICTURES, tilesLeft } from "@/lib/games/link/link";
+import useScrollHold from "./useScrollHold";
+import { burstFrom, FX_MS, hopClass, hopDelay, powerArea, PowerBadge, PowerFloor, PowerFx } from "./PowerFx";
+import { EMPTY, endlessSpec, findPair, LEVELS, makeBoard, tilesLeft } from "@/lib/games/link/link";
+import { PICTURE_NAMES, tileUrl } from "@/lib/games/link/pictures";
+import { screenHeight } from "@/lib/games/screen";
 import { breakWithPower, linkPair, newPlay, shufflePlay, takeHint } from "@/lib/games/link/play";
 import {
   addEndlessStreak,
@@ -45,13 +49,6 @@ const FLASH_MS = 380;
 /** 남은 시간이 이보다 적으면 빨갛게 */
 const LOW_MS = 20000;
 
-const PICTURE_NAMES = [
-  "도넛", "아이스크림", "샌드위치", "국수", "바나나", "딸기", "커피", "쿠키", "비행기", "구름", "무지개", "해",
-  "풍선", "별", "여행 가방", "여권", "카메라", "선글라스", "베개", "배낭", "헤드폰", "티켓", "창문", "안대",
-  "지구본", "나침반", "야자수", "등대", "텐트", "산", "모래성", "돛단배", "프레첼", "주스", "컵케이크", "탄산음료",
-];
-const tileUrl = (picture) => `/games/link/${TILE_PICTURES[picture]}.webp`;
-
 const SLIDES = {
   none: "미끄러짐 없음",
   down: "아래로 미끄러짐",
@@ -64,19 +61,26 @@ const SLIDES = {
 const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
 
 /** 판. 타일은 이름표(id) 순서로 그려서, 미끄러지거나 섞일 때 같은 타일이 제자리에서 새 자리로 움직여요 */
-const Board = memo(function Board({ board, ids, cell, selected, hint, shake, flash, moveMs, power, hidden, locked, onPress }) {
+const Board = memo(function Board({ board, ids, cell, selected, hint, shake, flash, fx, moveMs, power, hidden, locked, onPress }) {
   const { cols, rows, cells } = board;
   const where = new Map();
   ids.forEach((id, index) => id !== EMPTY && where.set(id, index));
   const order = [...where.keys()].sort((a, b) => a - b);
-  const at = (index) => `translate(${((index % cols) + 0.5) * cell}px, ${(Math.floor(index / cols) + 0.5) * cell}px)`;
+  const width = (cols + 1) * cell;
+  const height = (rows + 1) * cell;
+  const corner = (index) => ({ left: ((index % cols) + 0.5) * cell, top: (Math.floor(index / cols) + 0.5) * cell });
+  const at = (index) => `translate(${corner(index).left}px, ${corner(index).top}px)`;
+  const middle = (index) => ({ x: corner(index).left + cell / 2, y: corner(index).top + cell / 2 });
+  // 파워가 켜지면 방금 누른 타일에서 고리가 퍼지고, 고리가 닿는 차례로 타일이 들썩여요
+  const burst = fx?.burst ? burstFrom(middle(fx.at[1]), width, height) : null;
   const hinted = new Set(hint || []);
   const shaking = new Set(shake?.indices || []);
   return (
     <div
-      className={`${styles.lkBoard} ${power ? styles.lkPowerOn : ""} ${hidden ? styles.lkHidden : ""} ${locked ? styles.lkLocked : ""}`}
-      style={{ width: (cols + 1) * cell, height: (rows + 1) * cell, "--cell": `${cell}px`, "--move": `${moveMs}ms` }}
+      className={`${styles.lkBoard} ${hidden ? styles.lkHidden : ""} ${locked ? styles.lkLocked : ""} ${burst ? hopClass : ""}`}
+      style={{ width, height, "--cell": `${cell}px`, "--move": `${moveMs}ms` }}
     >
+      <PowerFloor on={power} />
       {order.map((id) => {
         const index = where.get(id);
         const picture = cells[index];
@@ -91,7 +95,7 @@ const Board = memo(function Board({ board, ids, cell, selected, hint, shake, fla
             key={id}
             type="button"
             className={cls}
-            style={{ transform: at(index) }}
+            style={{ transform: at(index), "--d": burst ? hopDelay(burst, middle(index)) : undefined }}
             aria-label={`${Math.floor(index / cols) + 1}행 ${(index % cols) + 1}열 ${PICTURE_NAMES[picture]}`}
             aria-pressed={index === selected}
             onClick={() => onPress(index)}
@@ -100,17 +104,19 @@ const Board = memo(function Board({ board, ids, cell, selected, hint, shake, fla
           </button>
         );
       })}
+      {/* transform으로 놓은 것을 scale로 줄이면 자리까지 밀려서, 사라지는 타일은 left·top으로 놓아요 */}
       {flash &&
         flash.removed.map((r) => (
-          <span key={`g${flash.key}-${r.id}`} className={`${styles.lkTile} ${styles.lkGone}`} style={{ transform: at(r.index) }} aria-hidden="true">
+          <span key={`g${flash.key}-${r.id}`} className={`${styles.lkTile} ${styles.lkGone}`} style={corner(r.index)} aria-hidden="true">
             <img src={tileUrl(r.picture)} alt="" />
           </span>
         ))}
       {flash && flash.path.length > 1 && (
-        <svg key={`p${flash.key}`} className={styles.lkPath} width={(cols + 1) * cell} height={(rows + 1) * cell} aria-hidden="true">
+        <svg key={`p${flash.key}`} className={styles.lkPath} width={width} height={height} aria-hidden="true">
           <polyline points={flash.path.map((p) => `${(p.col + 1) * cell},${(p.row + 1) * cell}`).join(" ")} />
         </svg>
       )}
+      {fx && !hidden && <PowerFx key={`x${fx.key}`} at={fx.at.map(middle)} burst={burst} bolt={fx.bolt} tile={cell} width={width} height={height} />}
     </div>
   );
 });
@@ -118,6 +124,7 @@ const Board = memo(function Board({ board, ids, cell, selected, hint, shake, fla
 export default function LinkGame() {
   const topRef = useRef(null);
   const wrapRef = useRef(null);
+  const bottomRef = useRef(null);
   const resultRef = useRef(null);
   const roundRef = useRef(0);
   const keys = useRef(0);
@@ -127,12 +134,14 @@ export default function LinkGame() {
   const [selected, setSelected] = useState(null);
   const [hint, setHint] = useState(null);
   const [flash, setFlash] = useState(null);
+  const [fx, setFx] = useState(null);
   const [shake, setShake] = useState(null);
   const [message, setMessage] = useState(null);
   const [pausedAt, setPausedAt] = useState(null);
   const [shuffle, setShuffle] = useState(null);
   const [now, setNow] = useState(0);
-  const [cell, setCell] = useState(0);
+  const [fitted, setFitted] = useState(null);
+  const [fits, setFits] = useState(false);
   const combo = useRef({ count: 0, at: 0 });
   const powerUntil = useRef(0);
   const shuffleRandom = useRef(Math.random);
@@ -172,6 +181,7 @@ export default function LinkGame() {
     setSelected(null);
     setHint(null);
     setFlash(null);
+    setFx(null);
     setShake(null);
     // 드물게 처음부터 이을 짝이 없는 판이 나오면(판 만들기가 40번 안에 못 찾을 때) 바로 섞어요
     const stuck = !findPair(board);
@@ -183,19 +193,35 @@ export default function LinkGame() {
   };
 
   /* ---------- 판 크기: 화면 폭과 높이에 맞춰요 ---------- */
+  const round = run?.round;
   const cols = run?.play.board.cols;
   const rows = run?.play.board.rows;
+  // 이 판에 맞춰 잰 칸만 써요(재기 전에는 0). 앞 판의 큰 칸으로 그리면 판이 옆으로 삐져나와서, 폰이 화면 높이를 실제보다 크게 알려 줘요
+  const cell = fitted && fitted.cols === cols && fitted.rows === rows ? fitted.cell : 0;
   useLayoutEffect(() => {
     if (!cols) return;
     const fit = () => {
       const width = wrapRef.current?.clientWidth || 320;
-      const height = window.innerHeight - 260;
-      setCell(Math.max(26, Math.min(56, Math.floor(width / (cols + 1)), Math.floor(height / (rows + 1)))));
+      const height = screenHeight() - 260;
+      setFitted({ cols, rows, cell: Math.max(26, Math.min(56, Math.floor(width / (cols + 1)), Math.floor(height / (rows + 1)))) });
     };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [cols, rows]);
+
+  // 작은 폰에서는 큰 판을 하면 힌트 단추가 화면 아래로 밀려나요. 그때는 스크롤을 막지 않으려고 다 들어오는지 봐요
+  // (판을 시작하면 제목 줄이 위에서 80px 자리로 와요. 단추 끝이 조금 잘리는 정도는 괜찮아요)
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (!cell || !bottomRef.current) return;
+      const height = bottomRef.current.getBoundingClientRect().bottom - topRef.current.getBoundingClientRect().top;
+      setFits(80 + height <= screenHeight() + 12);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [cell, rows, round]);
 
   /* ---------- 시계 ---------- */
   const limitMs = run?.seconds ? run.seconds * 1000 : 0;
@@ -229,22 +255,9 @@ export default function LinkGame() {
   /* ---------- 하는 동안 화면이 밀리지 않게 ---------- */
   // 판은 한 화면에 들어오게 크기를 맞춰 두었어요. 그래서 판을 푸는 동안(멈춤·끝 제외)은 화면 스크롤을 막아,
   // 타일을 누르다 손가락이 미끄러져도 화면이 움직이지 않게 해요. 끝나면 결과와 다음 버튼 쪽으로 내려가요.
-  // (가로로 눕힌 폰처럼 화면이 낮으면 판이 한 화면에 안 들어와서 막지 않아요)
-  const solving = Boolean(run) && !run.done && pausedAt === null && typeof window !== "undefined" && window.innerHeight >= 520;
-  useEffect(() => {
-    if (!solving) return;
-    const root = document.documentElement;
-    const before = { overflow: root.style.overflow, overscroll: root.style.overscrollBehavior };
-    root.style.overflow = "hidden";
-    root.style.overscrollBehavior = "none";
-    const stop = (e) => e.cancelable && e.preventDefault(); // 아이폰 사파리는 overflow만으로는 안 막혀요
-    document.addEventListener("touchmove", stop, { passive: false });
-    return () => {
-      root.style.overflow = before.overflow;
-      root.style.overscrollBehavior = before.overscroll;
-      document.removeEventListener("touchmove", stop);
-    };
-  }, [solving]);
+  // (작은 폰의 큰 판이나 가로로 눕힌 폰처럼 판과 힌트 단추가 한 화면에 안 들어오면 막지 않아요)
+  const solving = Boolean(run) && !run.done && pausedAt === null && fits;
+  useScrollHold(solving, topRef);
   const finished = Boolean(run?.done);
   useEffect(() => {
     if (!finished) return;
@@ -297,12 +310,17 @@ export default function LinkGame() {
     return () => clearTimeout(timer);
   }, [shuffle]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 선·사라지는 타일, 흔들림은 잠깐만
+  // 선·사라지는 타일, 파워 효과, 흔들림은 잠깐만
   useEffect(() => {
     if (!flash) return;
     const timer = setTimeout(() => setFlash(null), FLASH_MS);
     return () => clearTimeout(timer);
   }, [flash]);
+  useEffect(() => {
+    if (!fx) return;
+    const timer = setTimeout(() => setFx(null), FX_MS);
+    return () => clearTimeout(timer);
+  }, [fx]);
   useEffect(() => {
     if (!shake) return;
     const timer = setTimeout(() => setShake(null), 420);
@@ -312,15 +330,25 @@ export default function LinkGame() {
   const locked = !run || Boolean(run.done) || pausedAt !== null || Boolean(shuffle);
   const clockNow = now || run?.startedAt || 0;
   const powerOn = !locked && powerUntil.current > clockNow;
+  // 시계는 0.25초마다 가서, 파워가 꺼지는 때는 따로 딱 맞춰요(남은 시간 줄이 다 줄었는데 아직 켜져 보이지 않게)
+  useEffect(() => {
+    if (!powerOn) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.max(0, powerUntil.current - Date.now()));
+    return () => clearTimeout(timer);
+  }, [powerOn]);
   const comboShown = !run?.done && combo.current.count >= 2 && clockNow - combo.current.at <= COMBO_MS ? combo.current.count : 0;
 
-  /** 쌍을 없앤 뒤: 선·사라짐을 그리고, 다 없앴는지·콤보·파워·섞기를 처리해요 */
-  const afterRemove = (result) => {
+  /** 쌍을 없앤 뒤: 선·사라짐을 그리고, 다 없앴는지·콤보·파워·섞기를 처리해요. byPower: 파워로 깬 쌍인지 */
+  const afterRemove = (result, byPower = false) => {
     const t = Date.now();
     combo.current = t - combo.current.at <= COMBO_MS ? { count: combo.current.count + 1, at: t } : { count: 1, at: t };
     const count = combo.current.count;
     const cleared = tilesLeft(result.play.board) === 0;
+    const powerUp = !cleared && count % POWER_EVERY === 0;
+    // 이을 짝이 없어 섞는 때는 파워가 섞은 뒤에 켜져서, 고리는 그리지 않아요
+    const burst = powerUp && !result.stuck;
     setFlash({ key: ++keys.current, path: result.path, removed: result.removed });
+    if (burst || byPower) setFx({ key: keys.current, at: result.removed.map((r) => r.index), burst, bolt: byPower });
     setSelected(null);
     setHint(null); // 미끄러지거나 섞이면 힌트 자리가 바뀌어서, 한 쌍을 없앨 때마다 지워요
     setNow(t);
@@ -341,7 +369,7 @@ export default function LinkGame() {
       refresh();
       return;
     }
-    powerUntil.current = count % POWER_EVERY === 0 ? t + POWER_MS : powerUntil.current > t ? powerUntil.current : 0;
+    powerUntil.current = powerUp ? t + POWER_MS : powerUntil.current > t ? powerUntil.current : 0;
     setRun({ ...run, play: result.play });
     if (result.stuck) {
       setMessage("이을 짝이 없어요! 섞을게요");
@@ -364,7 +392,7 @@ export default function LinkGame() {
       const result = breakWithPower(play, index);
       if (result) {
         powerUntil.current = 0;
-        afterRemove(result);
+        afterRemove(result, true);
         return;
       }
     }
@@ -392,7 +420,7 @@ export default function LinkGame() {
   const onPress = useCallback((index) => pressRef.current(index), []);
 
   const pressHint = () => {
-    if (locked) return;
+    if (locked || hint) return; // 보여 준 힌트를 쓰기 전에 또 누르면 같은 짝에 힌트만 줄어요
     const r = takeHint(run.play);
     if (!r) return;
     setHint(r.pair);
@@ -401,7 +429,8 @@ export default function LinkGame() {
   };
 
   const leave = () => {
-    if (run && !run.done && elapsed > 20000) {
+    // 막 시작한 판은 묻지 않고 나가요. 이어 온 무한 도전은 바로 나가도 연속이 끊기니 꼭 물어봐요
+    if (run && !run.done && (elapsed > 20000 || (run.stage === ENDLESS && run.streak > 0))) {
       const msg =
         run.stage === ENDLESS && run.streak > 0
           ? `지금 그만두면 연속 ${run.streak}판에서 끝나요. 판을 깬 뒤에 나가면 다음에 이어서 할 수 있어요. 나갈까요?`
@@ -540,7 +569,7 @@ export default function LinkGame() {
     : pausedAt !== null
       ? "잠깐 멈췄어요"
       : powerOn
-        ? "⚡ 파워! 아무 타일이나 누르면 짝과 함께 깨져요"
+        ? <PowerBadge key={powerUntil.current} leftMs={powerUntil.current - clockNow} totalMs={POWER_MS}>아무 타일이나 누르면 짝과 함께 깨져요</PowerBadge>
         : message
           ? message
           : comboShown
@@ -551,7 +580,7 @@ export default function LinkGame() {
   const warn = !done && Boolean(message) && !powerOn;
 
   return (
-    <div className={`${styles.anchor} ${styles.slidePlay}`} ref={topRef}>
+    <div className={`${styles.anchor} ${styles.slidePlay} ${powerArea}`} ref={topRef}>
       <div className={styles.slideTop}>
         <span className={styles.slideTitle}>{title}</span>
         <button type="button" className={styles.slideBack} onClick={leave}>
@@ -585,7 +614,7 @@ export default function LinkGame() {
         </div>
       )}
       {info && (
-        <p className={`${styles.slideHint} ${styles.lkInfo} ${warn ? styles.sdWrong : ""} ${powerOn ? styles.lkPowerText : ""} ${comboShown && !message && !powerOn ? styles.lkComboText : ""}`} role="status">
+        <p className={`${styles.slideHint} ${styles.lkInfo} ${warn ? styles.sdWrong : ""} ${comboShown && !message && !powerOn ? styles.lkComboText : ""}`} role="status">
           {info}
         </p>
       )}
@@ -601,6 +630,7 @@ export default function LinkGame() {
             hint={hint}
             shake={shake}
             flash={flash}
+            fx={fx}
             moveMs={shuffle?.phase === "move" ? SHUFFLE_MOVE_MS : 160}
             power={powerOn}
             hidden={pausedAt !== null}
@@ -647,7 +677,7 @@ export default function LinkGame() {
                 다음 단계
               </button>
             ) : (
-              <button type="button" className={styles.primary} onClick={() => start(ENDLESS)}>
+              <button type="button" className={styles.primary} onClick={() => start(ENDLESS, record.endlessSaved)}>
                 👑 무한 도전
               </button>
             )}
@@ -659,9 +689,9 @@ export default function LinkGame() {
           </div>
         </div>
       ) : (
-        <div className={styles.spBottom}>
+        <div className={styles.spBottom} ref={bottomRef}>
           <span className={styles.lkSlide}>{slideName}</span>
-          <button type="button" className={styles.sdTool} onClick={pressHint} disabled={locked || play.hintsLeft <= 0}>
+          <button type="button" className={styles.sdTool} onClick={pressHint} disabled={locked || Boolean(hint) || play.hintsLeft <= 0}>
             {play.hintsLeft > 0 ? `💡 힌트 ${play.hintsLeft}` : "💡 힌트 없음"}
           </button>
         </div>

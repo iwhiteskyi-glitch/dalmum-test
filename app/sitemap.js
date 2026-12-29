@@ -67,6 +67,7 @@ export default function sitemap() {
     { path: "/games/sudoku", priority: 0.75, changeFrequency: "daily" },
     { path: "/games/spot", priority: 0.75, changeFrequency: "daily" },
     { path: "/games/link", priority: 0.75, changeFrequency: "daily" },
+    { path: "/games/stack", priority: 0.75, changeFrequency: "daily" },
     { path: "/games/baseball", priority: 0.75, changeFrequency: "daily" },
     { path: "/games/bingo", priority: 0.7, changeFrequency: "weekly" },
     { path: "/games/onecard", priority: 0.7, changeFrequency: "weekly" },
