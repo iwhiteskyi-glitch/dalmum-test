@@ -418,7 +418,7 @@ function EndlessEnd({ meta, game, best, onNext, onRetry, onList }) {
   const nextSide = meta.sides[game.mySide === 0 ? 1 : 0].name;
   return (
     <div id="game-end" className={`${styles.end} ${won ? styles.endWin : ""}`} role="status">
-      <p className={styles.endTitle}>{won ? `${streak}연승!` : draw ? "비겼어요" : `${streak}연승에서 멈췄어요`}</p>
+      <p className={styles.endTitle}>{won ? `${streak}연승!` : draw ? "비겼어요" : streak ? `${streak}연승에서 멈췄어요` : "아쉽게 졌어요"}</p>
       {game.end.reason && <p className={styles.endReason}>{game.end.reason}</p>}
       <p className={styles.endText}>
         {won

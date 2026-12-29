@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./games.module.css";
 import yut from "./yut/yut.module.css";
-import YutVs, { ENDLESS } from "./yut/YutVs";
+import VsStages, { ENDLESS } from "./VsStages";
+import useOnReturn from "../useOnReturn";
+import YutVs from "./yut/YutVs";
 import YutDaily, { DAILY_GAME } from "./yut/YutDaily";
 import { FamilyGame, FamilyMenu, ThrowOnly } from "./yut/YutFamily";
-import { clearVsSaved, EMPTY_RECORD, hasStar, isVsLegend, isVsOpen, loadRecord, VS_LEVELS } from "@/lib/games/yut/record";
+import { clearVsSaved, EMPTY_RECORD, loadRecord } from "@/lib/games/yut/record";
 import { LEVELS as DAY_LEVELS, levelOf, loadSolved, streakOf, todayKey } from "@/lib/games/daily";
 
 // 윷놀이 첫 화면(비행기오락실 앱의 윷놀이를 웹으로 옮기고, 한 화면에서 가족끼리 하기를 더했어요).
@@ -14,7 +16,7 @@ import { LEVELS as DAY_LEVELS, levelOf, loadSolved, streakOf, todayKey } from "@
 //  - 가족끼리: 2~4편이 한 화면에서, 또는 말판만·윷 던지기만(yut/YutFamily.js)
 
 /** 단계 설명(lib/games/yut/ai.js의 LEVELS와 맞춰요) */
-const VS_NOTES = [
+const FOES = [
   "아무 말이나 움직여요",
   "좋은 수를 자주 놓쳐요",
   "잡기를 조금 배웠어요",
@@ -25,7 +27,7 @@ const VS_NOTES = [
   "실수가 많이 줄었어요",
   "빈틈이 거의 없어요",
   "가장 센 컴퓨터예요",
-];
+].map((note, i) => ({ name: `${i + 1}단계 컴퓨터`, note }));
 
 export default function YutGame() {
   const topRef = useRef(null);
@@ -46,6 +48,7 @@ export default function YutGame() {
   useEffect(() => {
     refresh();
   }, [refresh]);
+  useOnReturn(refresh);
 
   const toTop = useCallback(() => requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: "start" })), []);
   const start = (next) => {
@@ -115,75 +118,17 @@ export default function YutGame() {
       </div>
 
       {tab === "vs" ? (
-        <section className={`${styles.stagesBox} ${yut.menuBox}`} aria-labelledby="yut-vs-title">
-          <h2 id="yut-vs-title" className={styles.stagesTitle}>
-            컴퓨터와 대결 10단계
-          </h2>
-          <p className={styles.stagesLead}>
-            {record.vsCleared >= VS_LEVELS
-              ? "👑 전설! 모두 이겼어요"
-              : record.vsCleared
-                ? `${record.vsCleared}단계까지 이겼어요${record.stars.length ? ` · ★ ${record.stars.length}개` : ""}`
-                : "말 4개를 컴퓨터보다 먼저 모두 내보내면 이겨요"}
-          </p>
-          <div className={styles.bar} aria-hidden="true">
-            <i style={{ width: `${(record.vsCleared / VS_LEVELS) * 100}%` }} />
-          </div>
-          {record.vsCleared === 0 && (
-            <ol className={yut.guide}>
-              <li>윷을 던져 나온 만큼 말을 움직여요</li>
-              <li>상대 말을 잡거나 윷·모가 나오면 한 번 더!</li>
-              <li>금색 큰 별에 딱 멈추면 지름길로 가요</li>
-            </ol>
-          )}
-          <ol className={styles.stages}>
-            {Array.from({ length: VS_LEVELS }, (_, i) => {
-              const n = i + 1;
-              const open = isVsOpen(record, n);
-              const done = n <= record.vsCleared;
-              return (
-                <li key={n}>
-                  <button type="button" className={`${styles.stage} ${done ? styles.stageDone : ""} ${n === record.vsCleared + 1 ? styles.stageNow : ""}`} disabled={!open} onClick={() => startVs(n)}>
-                    <span className={styles.num}>{n}</span>
-                    <span className={styles.stageText}>
-                      <b>{n}단계 컴퓨터</b>
-                      <small>{VS_NOTES[i]}</small>
-                    </span>
-                    <span className={styles.stageState}>{hasStar(record, n) ? "★ 완벽" : done ? "✓ 이김" : open ? "도전 ›" : "잠김"}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-          <p className={styles.spNote}>컴퓨터 말이 하나도 도착하기 전에 이기면 ★을 받아요.</p>
-          <div className={styles.sdEndless}>
-            <h3 className={styles.sdEndlessTitle}>👑 무한 연승</h3>
-            {isVsLegend(record) ? (
-              <>
-                <p className={styles.sdEndlessText}>가장 센 컴퓨터를 연달아 몇 번 이기는지 도전해요.</p>
-                <p className={styles.endlessBest}>{record.vsStreakBest ? `내 최고 기록 ${record.vsStreakBest}연승` : "아직 기록이 없어요"}</p>
-                <button type="button" className={`${styles.primary} ${styles.endlessStart}`} onClick={() => startVs(ENDLESS, record.vsStreakSaved)}>
-                  {record.vsStreakSaved ? `이어서 하기 · ${record.vsStreakSaved}연승부터` : "무한 연승 시작"}
-                </button>
-                {record.vsStreakSaved > 0 && (
-                  <button
-                    type="button"
-                    className={styles.slideBack}
-                    onClick={() => {
-                      if (!window.confirm(`이어 하던 ${record.vsStreakSaved}연승은 사라져요. 최고 기록은 그대로예요. 처음부터 할까요?`)) return;
-                      clearVsSaved();
-                      startVs(ENDLESS);
-                    }}
-                  >
-                    처음부터 다시
-                  </button>
-                )}
-              </>
-            ) : (
-              <p className={styles.sdEndlessText}>10단계를 이기면 열려요.</p>
-            )}
-          </div>
-        </section>
+        <VsStages
+          id="yut-vs-title"
+          className={yut.menuBox}
+          record={record}
+          foes={FOES}
+          goal="말 4개를 컴퓨터보다 먼저 모두 내보내면 이겨요"
+          guide={["윷을 던져 나온 만큼 말을 움직여요", "상대 말을 잡거나 윷·모가 나오면 한 번 더!", "금색 큰 별에 딱 멈추면 지름길로 가요"]}
+          starNote="컴퓨터 말이 하나도 도착하기 전에 이기면 ★을 받아요."
+          onStart={startVs}
+          clearSaved={clearVsSaved}
+        />
       ) : (
         <section className={`${styles.stagesBox} ${yut.menuBox}`} aria-labelledby="yut-family-title">
           <h2 id="yut-family-title" className={styles.stagesTitle}>

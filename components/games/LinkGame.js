@@ -6,6 +6,7 @@ import useScrollHold from "./useScrollHold";
 import { burstFrom, FX_MS, hopClass, hopDelay, powerArea, PowerBadge, PowerFloor, PowerFx } from "./PowerFx";
 import { EMPTY, endlessSpec, findPair, LEVELS, makeBoard, tilesLeft } from "@/lib/games/link/link";
 import { PICTURE_NAMES, tileUrl } from "@/lib/games/link/pictures";
+import useOnReturn from "../useOnReturn";
 import { screenHeight } from "@/lib/games/screen";
 import { breakWithPower, linkPair, newPlay, shufflePlay, takeHint } from "@/lib/games/link/play";
 import {
@@ -154,6 +155,7 @@ export default function LinkGame() {
   useEffect(() => {
     refresh();
   }, []);
+  useOnReturn(refresh);
   const runRef = useRef(run);
   runRef.current = run;
 

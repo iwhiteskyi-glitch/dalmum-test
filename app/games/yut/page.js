@@ -140,7 +140,7 @@ export default function YutPage() {
         <span>
           <small>다른 게임도 있어요</small>
           <strong>미니게임 목록 보기</strong>
-          <span>족보 주사위·장기·오목·원카드·도둑잡기에도 도전해 보세요</span>
+          <span>바다 대결·족보 주사위·장기·오목·원카드에도 도전해 보세요</span>
         </span>
         <span className={styles.crossArrow} aria-hidden="true">
           →

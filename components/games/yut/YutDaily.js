@@ -14,7 +14,7 @@ import { landMs } from "@/lib/games/yut/timing";
 import { FINISH_SPOT, HOME, spotOf } from "@/lib/games/yut/yut";
 import { Choices, Gifts, MARK_TEXT, Pop, SIDE_COLORS, THROW_NAMES, ThrowPicture, Tray } from "./parts";
 import { useShow } from "./useShow";
-import { useShowResult } from "./YutVs";
+import useShowResult from "../useShowResult";
 import YutBoard from "./YutBoard";
 
 /*

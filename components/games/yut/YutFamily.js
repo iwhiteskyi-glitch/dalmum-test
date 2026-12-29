@@ -10,7 +10,7 @@ import { throwOf, throwsAgain, tossSticks } from "@/lib/games/yut/yut";
 import { HAVE, loadFamily, MINUTES, saveFamily, SIDE_OPTIONS, sticksFor } from "@/lib/games/yut/family";
 import { Pop, SIDE_NAMES, stepsText, THROW_NAMES, ThrowPicture, Tray } from "./parts";
 import { useThrowPress } from "./useThrowPress";
-import { useShowResult } from "./YutVs";
+import useShowResult from "../useShowResult";
 import YutSticks from "./YutSticks";
 import YutTable from "./YutTable";
 

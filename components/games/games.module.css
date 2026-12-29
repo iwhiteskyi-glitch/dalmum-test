@@ -1639,6 +1639,14 @@ a.gameItem:hover {
 .spBottom .sdTool {
   padding: 10px 18px;
 }
+.vsGuide {
+  margin: 14px 0 0;
+  padding: 12px 14px 12px 34px;
+  border-radius: var(--radius-md);
+  background: var(--c-games-soft);
+  font-size: 14px;
+  line-height: 1.75;
+}
 .spNote {
   margin: 4px 0 0;
   font-size: 13px;

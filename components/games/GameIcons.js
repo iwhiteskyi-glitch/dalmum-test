@@ -30,6 +30,20 @@ export const YutIcon = (
   </svg>
 );
 
+export const SeaIcon = (
+  <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
+    <rect x="1" y="1" width="38" height="38" rx="7" fill="#2f78bd" />
+    <g stroke="#14224a" strokeWidth="1.5" strokeLinejoin="round">
+      <rect x="24" y="8.5" width="5.5" height="9" rx="1.4" fill="#ffd23f" />
+      <rect x="10.5" y="12" width="11.5" height="9" rx="2.4" fill="#fbfcff" />
+      <path d="M5 20.5h30l-3.6 8.2a3 3 0 0 1-2.8 1.8H11.4a3 3 0 0 1-2.8-1.8z" fill="#f8485e" />
+    </g>
+    <circle cx="14" cy="16.4" r="1.5" fill="#14224a" />
+    <circle cx="18.6" cy="16.4" r="1.5" fill="#14224a" />
+    <path d="M4 30.5q4-3.4 8 0t8 0t8 0t8 0" fill="none" stroke="#c9ecf8" strokeWidth="2.6" strokeLinecap="round" />
+  </svg>
+);
+
 export const OthelloIcon = (
   <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
     <rect x="1" y="1" width="38" height="38" rx="7" fill="#2f7a4a" />

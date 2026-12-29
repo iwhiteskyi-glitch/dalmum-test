@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, useId } from "react";
+import { memo } from "react";
+import { Art } from "../Art";
 import styles from "./yut.module.css";
 import { groupTray } from "@/lib/games/yut/picking";
 import { BOARD, SPOT_AT } from "@/lib/games/yut/layout";
@@ -20,64 +21,6 @@ export const SIDE_COLORS = ["#ff4f7b", "#3fc5ff", "#3ee08f", "#ffd23f"];
 export const SIDE_NAMES = ["빨강", "하늘", "초록", "노랑"];
 const PLANES = SIDE_COLORS.map((color) => planeShapes(color));
 export const planeOf = (side) => PLANES[side];
-
-/* ---------- 모양 목록 그리기 ---------- */
-
-function draw(shape, key, id) {
-  const paint = {
-    fill: shape.fill ? shape.fill.replace("url(#", `url(#${id}`) : "none",
-    stroke: shape.stroke,
-    strokeWidth: shape.sw,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    opacity: shape.opacity,
-  };
-  switch (shape.t) {
-    case "rect":
-      return <rect key={key} x={shape.x} y={shape.y} width={shape.w} height={shape.h} rx={shape.r} {...paint} />;
-    case "circle":
-      return <circle key={key} cx={shape.cx} cy={shape.cy} r={shape.r} {...paint} />;
-    case "ellipse":
-      return <ellipse key={key} cx={shape.cx} cy={shape.cy} rx={shape.rx} ry={shape.ry} {...paint} />;
-    case "path":
-      return <path key={key} d={shape.d} {...paint} />;
-    case "g":
-      return (
-        <g key={key} transform={shape.transform} opacity={shape.opacity}>
-          {shape.children.map((child, i) => draw(child, i, id))}
-        </g>
-      );
-    default:
-      return null;
-  }
-}
-
-/** 모양 목록(lib/games/yut/art.js)을 w×h 크기의 그림으로. 같은 목록이면 다시 그리지 않아요 */
-export const Art = memo(function Art({ shapes, w = 100, h = 100, className }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const gradients = shapes.filter((s) => s.t === "linear" || s.t === "radial");
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className={className} aria-hidden="true" focusable="false">
-      {gradients.length > 0 && (
-        <defs>
-          {gradients.map((g) => {
-            const stops = g.stops.map(([offset, color, opacity]) => <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity ?? 1} />);
-            return g.t === "linear" ? (
-              <linearGradient key={g.id} id={`${id}${g.id}`} x1="0" y1="0" x2="0" y2="1">
-                {stops}
-              </linearGradient>
-            ) : (
-              <radialGradient key={g.id} id={`${id}${g.id}`} cx="0.5" cy="0.5" r="0.5">
-                {stops}
-              </radialGradient>
-            );
-          })}
-        </defs>
-      )}
-      {shapes.map((shape, i) => draw(shape, i, id))}
-    </svg>
-  );
-});
 
 /** 윷 결과의 동물 그림 */
 export function ThrowPicture({ result, className }) {

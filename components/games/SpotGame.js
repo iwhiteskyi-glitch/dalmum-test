@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./games.module.css";
+import useOnReturn from "../useOnReturn";
 import { seededRandom } from "@/lib/games/slide/slide";
 import {
   dailyPick,
@@ -148,6 +149,7 @@ export default function SpotGame() {
     refresh();
     return () => clearTimeout(timer.current);
   }, []);
+  useOnReturn(refresh);
 
   /** 판 하나 준비: 자료와 그림을 다 받은 뒤에 시작해요(시간이 그림 받는 동안 흐르지 않게) */
   const begin = async (mode, number) => {

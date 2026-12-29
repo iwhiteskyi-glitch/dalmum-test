@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./games.module.css";
+import useOnReturn from "../useOnReturn";
 import {
   BONUS,
   BONUS_LINE,
@@ -586,7 +587,7 @@ function VsPlay({ level, startStreak, onNext, onExit, onRecorded }) {
           </ul>
           {endless && (
             <p className={styles.endText}>
-              {o.lost ? `${o.streak}연승에서 멈췄어요` : o.won ? `${o.streak}연승!${o.newBest ? " 🎉 새 기록이에요!" : ""}` : "비겨도 연승은 이어져요"}
+              {o.lost ? o.streak > 0 && `${o.streak}연승에서 멈췄어요` : o.won ? `${o.streak}연승!${o.newBest ? " 🎉 새 기록이에요!" : ""}` : "비겨도 연승은 이어져요"}
             </p>
           )}
           {!endless && o.won && level === VS_LEVELS && <p className={styles.endText}>👑 전설! 무한 연승이 열렸어요</p>}
@@ -678,6 +679,7 @@ export default function DiceGame() {
   useEffect(() => {
     refresh();
   }, [refresh]);
+  useOnReturn(refresh);
   const toTop = () => requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: "start" }));
 
   const startSolo = () => {

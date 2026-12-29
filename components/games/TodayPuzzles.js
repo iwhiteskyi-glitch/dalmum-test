@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./games.module.css";
+import useOnReturn from "../useOnReturn";
 import { OmokIcon, JanggiIcon, ChessIcon } from "./GameIcons";
 import { PUZZLE_GAMES, PUZZLE_ORDER, LEVELS, todayKey, levelOf, dateLabel, loadSolved } from "@/lib/games/daily";
 
@@ -18,11 +19,13 @@ const SHORT = { omok: "4로 몰아 5목", janggi: "장군으로 외통", chess: 
 export default function TodayPuzzles({ only = null }) {
   const [today, setToday] = useState(null);
   const [solved, setSolved] = useState({});
-  useEffect(() => {
+  const refresh = () => {
     const t = todayKey();
     setToday(t);
     setSolved(Object.fromEntries(PUZZLE_ORDER.map((k) => [k, Boolean(loadSolved(k)[t])])));
-  }, []);
+  };
+  useEffect(refresh, []);
+  useOnReturn(refresh);
   const level = today ? LEVELS[levelOf(today)] : null;
   const chip = level && <span className={`${styles.lv} ${styles[`lv_${level.tone}`]}`}>{level.label}</span>;
 

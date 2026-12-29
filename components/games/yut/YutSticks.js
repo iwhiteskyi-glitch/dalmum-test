@@ -5,7 +5,7 @@ import styles from "./yut.module.css";
 import { MAT_H, MAT_W, matShapes, STICK_H, STICK_W, stickShapes } from "@/lib/games/yut/art";
 import { stickMotion, stickRest } from "@/lib/games/yut/motion";
 import { STICK_LANDS_MS } from "@/lib/games/yut/timing";
-import { Art } from "./parts";
+import { Art } from "../Art";
 import { reducedMotion } from "./YutBoard";
 
 /*

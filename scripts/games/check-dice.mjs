@@ -295,8 +295,8 @@ console.log("\n[오늘의 주사위]");
     JSON.stringify({ ...JSON.parse(store.get("jmb-dice-daily-v1")), 어제: {}, "2026-12-01": { sheet: { ones: 99 } } }),
   );
   check("망가진 값은 버림", Object.keys(loadDailySaves()).join() === D);
-  saveDaily(addDays(D, 61), { sheet: {}, turn: newTurn(), target: 100 }, addDays(D, 61));
-  check("60일 지난 날은 지움", !loadDailySaves()[D]);
+  saveDaily(addDays(D, 367), { sheet: {}, turn: newTurn(), target: 100 }, addDays(D, 367));
+  check("1년 지난 날은 지움", !loadDailySaves()[D]);
   // 연속 성공: 성공한 날만 세요
   store.clear();
   const win = (date) => {
