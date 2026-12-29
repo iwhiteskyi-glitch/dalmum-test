@@ -119,8 +119,9 @@ export function Sea({ marks, ships, mine = false, last, shot = null, label, chil
 const MARK_NAMES = { unknown: "아직 안 쏜 칸", miss: "빈 바다", water: "빈 바다", hit: "배를 찾은 칸", sunk: "다 찾은 배" };
 
 /**
- * 배를 찾는 바다(name)의 누르는 칸들. 손가락은 한 번 눌러 고르고(aim) 같은 칸을 한 번 더 눌러 쏴요(옆 칸을 잘못 누르기 쉬워서).
- * 마우스와 키보드는 한 번에 쏴요. 내 차례가 아니면(ready가 아니면) 고르기만 해요.
+ * 배를 찾는 바다(name)의 누르는 칸들. 손가락은 한 번 눌러 고르고 같은 칸을 한 번 더 눌러 쏴요(옆 칸을 잘못 누르기 쉬워서).
+ * 마우스와 키보드는 한 번에 쏴요. aim은 고른 칸 { cell, sure }: sure면 내 차례가 아닐 때(ready가 아닐 때) 쏘려고 누른 칸이라,
+ * 내 차례가 되면 부른 쪽에서 저절로 쏴요.
  * 키보드는 Tab으로 들어와 방향키로 옮기고 Enter나 Space로 쏴요. focusFirst: 키보드로 시작했으면 바로 첫 칸에 초점을 둬요
  */
 export function Targets({ name, marks, aim, ready, focusFirst = false, onAim, onFire }) {
@@ -133,8 +134,9 @@ export function Targets({ name, marks, aim, ready, focusFirst = false, onAim, on
 
   const press = (cell, byKey) => {
     if (marks[cell] !== "unknown") return;
-    if (ready && (byKey || !finger.current || aim === cell)) onFire(cell);
-    else onAim(cell);
+    const sure = byKey || !finger.current || aim?.cell === cell;
+    if (sure && ready) onFire(cell);
+    else onAim({ cell, sure });
   };
   const move = (e, cell) => {
     const step = ARROWS[e.key];
@@ -147,7 +149,7 @@ export function Targets({ name, marks, aim, ready, focusFirst = false, onAim, on
 
   return (
     <div
-      className={`${s.targets} ${ready ? s.ready : ""}`}
+      className={s.targets}
       role="group"
       aria-label={`${name}. 방향키로 옮기고 Enter로 쏴요`}
       onPointerDown={(e) => (finger.current = e.pointerType !== "mouse")}
@@ -162,14 +164,14 @@ export function Targets({ name, marks, aim, ready, focusFirst = false, onAim, on
           className={marks[cell] === "unknown" ? s.target : undefined}
           tabIndex={cell === at ? 0 : -1}
           aria-disabled={marks[cell] !== "unknown" || undefined}
-          aria-label={`${rowOf(cell) + 1}행 ${colOf(cell) + 1}열, ${aim === cell ? "고른 칸" : MARK_NAMES[marks[cell]]}`}
+          aria-label={`${rowOf(cell) + 1}행 ${colOf(cell) + 1}열, ${aim?.cell === cell ? "고른 칸" : MARK_NAMES[marks[cell]]}`}
           onFocus={() => setAt(cell)}
           onKeyDown={(e) => move(e, cell)}
           onClick={(e) => press(cell, e.detail === 0)}
         />
       ))}
-      {aim !== null && (
-        <span className={s.aim} style={placeCell(aim)}>
+      {aim && (
+        <span className={`${s.aim} ${aim.sure ? s.sure : ""}`} style={placeCell(aim.cell)}>
           <Art shapes={AIM} className={s.fill} />
         </span>
       )}

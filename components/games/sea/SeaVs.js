@@ -18,6 +18,8 @@ import { addVsStreak, addVsWin, clearVsSaved, hasStar, loadRecord, VS_LEVELS } f
 
 /** 상대가 쏘기 전에 뜸 들이는 시간(내가 쏜 결과를 볼 틈) */
 const BOT_MS = 950;
+/** 상대 차례에 미리 누른 칸을 쏘기 전에, 상대가 쏜 결과를 보여 주는 시간 */
+const NEXT_MS = 400;
 
 const foeShotText = ({ result, ship }) =>
   result === "miss" ? "상대는 빈 바다를 쐈어요" : result === "hit" ? `상대가 내 ${shipObject(ship)} 맞혔어요` : `상대가 내 ${shipObject(ship)} 다 찾았어요`;
@@ -27,6 +29,7 @@ export default function SeaVs({ level, foe, startStreak, onNext, onExit, onTop }
   const skill = endless ? VS_LEVELS : level;
   /** 배를 숨기는 동안은 null. 시작하면 { game, shots: [내가, 상대가] 마지막으로 쏜 것 { key, cell, result, ship } } */
   const [play, setPlay] = useState(null);
+  /** 고른 칸 { cell, sure }. sure면 상대 차례에 미리 쏘려고 누른 칸이에요(Targets) */
   const [aim, setAim] = useState(null);
   const [streak, setStreak] = useState(startStreak);
   /** 이번 판에서 새로 얻은 것(끝나면 한 번 정해져요) */
@@ -61,6 +64,13 @@ export default function SeaVs({ level, foe, startStreak, onNext, onExit, onTop }
     const timer = setTimeout(() => fireAt(BOT, botCell(game, skill)), BOT_MS);
     return () => clearTimeout(timer);
   }, [game]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 미리 누른 칸: 내 차례가 되면 저절로 쏴요. 그사이 다른 칸을 누르면 그 칸으로 바뀌어요
+  useEffect(() => {
+    if (!aim?.sure || over || game.turn !== ME) return;
+    const timer = setTimeout(() => fireAt(ME, aim.cell), NEXT_MS);
+    return () => clearTimeout(timer);
+  }, [game, aim]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 판이 끝나면 바로 기록하고(마지막 한 방을 보는 동안 나가도 남게), 결과는 조금 뒤에 보여 줘요
   useEffect(() => {
@@ -115,8 +125,8 @@ export default function SeaVs({ level, foe, startStreak, onNext, onExit, onTop }
   const status = () => {
     if (won) return ["win", "이겼어요!", "숨은 배 4척을 먼저 다 찾았어요"];
     if (over) return ["lose", "졌어요", "상대가 내 배를 먼저 다 찾았어요"];
-    if (!myTurn) return ["wait", shotText(myShot), "상대가 고르고 있어요…"];
-    if (aim !== null) return ["go", "내 차례!", "한 번 더 누르면 쏴요"];
+    if (!myTurn) return ["wait", shotText(myShot), aim?.sure ? "상대가 쏘고 나면 바로 쏴요" : "상대가 고르고 있어요…"];
+    if (aim && !aim.sure) return ["go", "내 차례!", "한 번 더 누르면 쏴요"];
     return ["go", "내 차례!", foeShot ? foeShotText(foeShot) : <HowToFire key="how" />];
   };
   const [tone, title, text] = status();

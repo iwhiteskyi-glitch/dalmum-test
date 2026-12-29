@@ -326,17 +326,21 @@
   outline-offset: -3px;
   box-shadow: inset 0 0 0 5px #14224a;
 }
-.ready .target {
+.targets .target {
   cursor: crosshair;
 }
 @media (hover: hover) and (pointer: fine) {
-  .ready .target:hover {
+  .targets .target:hover {
     background: rgba(255, 255, 255, 0.28);
     box-shadow: inset 0 0 0 2px #fff;
   }
 }
 .aim {
   animation: aim 0.45s ease-in-out infinite alternate;
+}
+/* 내 차례가 되면 저절로 쏠 칸: 더 누르지 않아도 되니 가만히 있어요 */
+.sure {
+  animation: none;
 }
 @keyframes aim {
   from {

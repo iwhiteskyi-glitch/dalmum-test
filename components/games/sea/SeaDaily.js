@@ -20,6 +20,7 @@ export default function SeaDaily({ onExit }) {
   const [shots, setShots] = useState(() => loadDailyShots(date));
   /** 이 화면에서 마지막으로 쏜 것 { key, cell, result, ship } */
   const [shot, setShot] = useState(null);
+  /** 손가락으로 고른 칸(Targets) */
   const [aim, setAim] = useState(null);
   const { kind, used } = dailyStateOf(date, shots);
   const over = kind === "solved" || kind === "failed";
@@ -52,7 +53,7 @@ export default function SeaDaily({ onExit }) {
     if (kind === "solved") return ["win", "다 찾았어요!", "숨은 배 4척을 모두 찾았어요"];
     if (kind === "failed") return ["lose", "기회를 다 썼어요", "못 찾은 배는 흐리게 보여요"];
     const title = shot ? shotText(shot) : used ? "이어서 찾아요" : `${chances}번 안에 배 4척을 찾아요`;
-    if (aim !== null) return ["go", title, "한 번 더 누르면 쏴요"];
+    if (aim) return ["go", title, "한 번 더 누르면 쏴요"];
     return ["go", title, used ? `남은 기회 ${left}번` : <HowToFire key="how" />];
   };
   const [tone, title, text] = status();
