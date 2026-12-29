@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import styles from "./games.module.css";
+import useOnReturn from "../useOnReturn";
 import s from "./stack/stack.module.css";
 import useScrollHold from "./useScrollHold";
 import { FX_MS, powerArea, PowerBadge, PowerFloor } from "./PowerFx";
@@ -125,6 +126,7 @@ export default function StackGame() {
   useEffect(() => {
     refresh();
   }, []);
+  useOnReturn(refresh);
 
   /** stage: 1~10 단계, 0 무한 도전, "daily" 오늘의 층층 짝꿍 */
   const start = (stage, streak = 0) => {

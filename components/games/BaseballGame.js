@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./games.module.css";
+import useOnReturn from "../useOnReturn";
 import { endlessSpec, isHomeRun, isOut, judge, LEVELS, randomNumber, starsFor } from "@/lib/games/baseball/baseball";
 import { botCount, botGuessAt } from "@/lib/games/baseball/ai";
 import { BOT, hideMine, ME, newVs, vsCall, VS_LEVELS } from "@/lib/games/baseball/vs";
@@ -232,6 +233,7 @@ export default function BaseballGame() {
   useEffect(() => {
     refresh();
   }, []);
+  useOnReturn(refresh);
   const toTop = () => requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: "start" }));
 
   /* ---------- 숫자 맞히기 ---------- */
@@ -653,7 +655,7 @@ export default function BaseballGame() {
               <p className={styles.endTitle}>{status}</p>
               {endless && (
                 <p className={styles.endText}>
-                  {o.lost ? `${vs.streak}연승에서 멈췄어요` : o.won ? `${o.streak}연승!${o.newBest ? " 🎉 새 기록이에요!" : ""}` : "비겨도 연승은 이어져요"}
+                  {o.lost ? vs.streak > 0 && `${vs.streak}연승에서 멈췄어요` : o.won ? `${o.streak}연승!${o.newBest ? " 🎉 새 기록이에요!" : ""}` : "비겨도 연승은 이어져요"}
                 </p>
               )}
               <div className={styles.btns}>

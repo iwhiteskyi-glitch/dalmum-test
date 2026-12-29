@@ -6,6 +6,7 @@ import { track } from "@vercel/analytics";
 import base from "./fortune.module.css";
 import t from "./today.module.css";
 import styles from "./tarot.module.css";
+import useOnReturn from "../useOnReturn";
 import { reveal } from "./TarotBook";
 import { TarotFront, TarotMini } from "./TarotCard";
 import { CARDS, SPREAD, artSrc, loadDraws, saveDraw, shuffled } from "@/lib/fortune/tarot";
@@ -99,17 +100,9 @@ export default function TarotDay() {
   }, [ready]);
 
   // 켜 둔 채 자정을 넘겼으면 새날 카드를 뽑을 수 있게 다시 펼쳐요
-  useEffect(() => {
-    const check = () => {
-      if (document.visibilityState === "visible" && day && todayKey() !== day) open();
-    };
-    document.addEventListener("visibilitychange", check);
-    window.addEventListener("pageshow", check);
-    return () => {
-      document.removeEventListener("visibilitychange", check);
-      window.removeEventListener("pageshow", check);
-    };
-  }, [day, open]);
+  useOnReturn(() => {
+    if (day && todayKey() !== day) open();
+  });
 
   function pick(i, el) {
     if (phase !== "spread") return;

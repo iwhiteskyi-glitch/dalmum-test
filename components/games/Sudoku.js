@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./games.module.css";
+import useOnReturn from "../useOnReturn";
 import { BOX, conflicts, geometry } from "@/lib/games/sudoku/sudoku";
 import {
   checkPlay,
@@ -144,6 +145,7 @@ export default function Sudoku() {
     setShowClashes(loadShowClashes());
     loadBank(); // 미리 받아 둬요
   }, []);
+  useOnReturn(refresh);
 
   /** stage: 1~10 단계, 0 무한 도전, "daily" 오늘의 스도쿠 */
   const start = async (stage, streak = 0) => {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./games.module.css";
+import useOnReturn from "../useOnReturn";
 import { dailyBoard, EMPTY, formatTime, isSolved, neighborFor, PICTURE_COUNT, pictureUrl, shuffledBoard, SIZES, slideAt } from "@/lib/games/slide/slide";
 import { dailyStatus, loadBest, recordKey, saveBest, saveDaily } from "@/lib/games/slide/record";
 
@@ -125,6 +126,7 @@ export default function SlidePuzzle() {
     setDaily(dailyStatus());
   };
   useEffect(refresh, []);
+  useOnReturn(refresh);
 
   const open = (next) => {
     roundRef.current += 1;
