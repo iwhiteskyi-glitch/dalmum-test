@@ -7,29 +7,21 @@ import { pickMove } from "@/lib/games/yut/ai";
 import { canThrow, DEFAULT_YUT_RULES, newYutPlay, spendThrow, throwYut } from "@/lib/games/yut/game";
 import { homeCount, tossSticks } from "@/lib/games/yut/yut";
 import { addVsStreak, addVsWin, clearVsSaved, hasStar, loadRecord, VS_LEVELS } from "@/lib/games/yut/record";
+import useShowResult from "../useShowResult";
+import { ENDLESS } from "../VsStages";
 import YutTable from "./YutTable";
 
 /*
  * 컴퓨터와 대결 한 판(판마다 새로 만들어요). 늘 내가 먼저 던져요: 누가 먼저인지는 승부에 거의 영향이 없어요(check-yut.mjs).
- * level 0은 무한 연승: 가장 센 컴퓨터와 하고, 이기면 연승 +1, 지면 끝이에요.
+ * level 0(ENDLESS)은 무한 연승: 가장 센 컴퓨터와 하고, 이기면 연승 +1, 지면 끝이에요.
  */
 
-export const ENDLESS = 0;
 const ME = 0;
 const BOT = 1;
 const NAMES = ["나", "컴퓨터"];
 /** 컴퓨터가 던지기·움직이기 전에 쉬는 시간 */
 const BOT_THROW_MS = 500;
 const BOT_MOVE_MS = 450;
-
-/** 결과가 화면 밖이면 보이는 만큼만 내려가요 */
-export function useShowResult(ref, when) {
-  useEffect(() => {
-    if (!when) return;
-    const t = setTimeout(() => ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 200);
-    return () => clearTimeout(t);
-  }, [when, ref]);
-}
 
 export default function YutVs({ level, startStreak, onNext, onExit, onRecorded }) {
   const endless = level === ENDLESS;
@@ -100,7 +92,7 @@ export default function YutVs({ level, startStreak, onNext, onExit, onRecorded }
   let note = "";
   if (endless) {
     if (won) title = `${streak}연승!`;
-    note = won ? (earned?.newBest ? "🎉 새 기록이에요!" : "") : `${streak}연승에서 멈췄어요`;
+    note = won ? (earned?.newBest ? "🎉 새 기록이에요!" : "") : streak ? `${streak}연승에서 멈췄어요` : "";
   } else if (earned?.newLegend) note = "👑 전설! 무한 연승이 열렸어요";
   else if (earned?.newStar) note = "★을 받았어요!";
   else if (won && !earned?.hadStar) note = "컴퓨터 말이 하나도 도착하기 전에 이기면 ★을 받아요";

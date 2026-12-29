@@ -6,7 +6,8 @@ import { BOARD, dotsAlong, headingFrom, LOT_SIZE, lotOf, OUT_AT, slotShift, SPOT
 import { pieceKey, poseOf } from "@/lib/games/yut/motion";
 import { boardShapes, emptySlotShapes, homeSlotShapes, lotShapes } from "@/lib/games/yut/art";
 import { HOME, isOnBoard, spotOf } from "@/lib/games/yut/yut";
-import { Art, planeOf, SIDE_COLORS } from "./parts";
+import { Art } from "../Art";
+import { planeOf, SIDE_COLORS } from "./parts";
 
 /*
  * 윷판: 별자리 판 위에 주기장(기다리는 말·도착한 말), 말, 갈 자리 표시를 얹어요.

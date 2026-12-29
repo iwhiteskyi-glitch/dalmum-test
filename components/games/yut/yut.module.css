@@ -806,14 +806,6 @@ button.chip:disabled {
 .menuWait {
   min-height: 420px;
 }
-.guide {
-  margin: 14px 0 0;
-  padding: 12px 14px 12px 34px;
-  border-radius: var(--radius-md);
-  background: var(--c-games-soft);
-  font-size: 14px;
-  line-height: 1.75;
-}
 
 /* ---------- 가족끼리 ---------- */
 .resume {
